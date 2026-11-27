@@ -26,6 +26,17 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
     #profileBadgesArea svg { width: 22px; height: 22px; }
+    #profileBadgesArea span.bg-zinc-900,
+    #profileBadgesArea span.bg-indigo-600 {
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      gap: 4px;
+    }
+    #profileBadgesArea span.bg-zinc-900 i,
+    #profileBadgesArea span.bg-indigo-600 i {
+      font-size: 11px;
+    }
     .tsbvh-text { background: linear-gradient(180deg, #fde047 0%, #f97316 55%, #ef4444 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(8px); }
@@ -49,6 +60,16 @@
 <body class="bg-[#fafafa] dark:bg-black text-gray-900 dark:text-gray-100 transition-colors duration-200">
 
   <div id="toastMsg" class="hidden fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 dark:bg-white text-white dark:text-black px-4 py-2 rounded-full text-xs font-semibold shadow-xl z-[90] animate-modal"></div>
+  <div id="welcomeNoteBox" class="hidden fixed top-16 md:top-5 left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-gray-200 dark:border-zinc-700 rounded-2xl p-3.5 shadow-2xl z-[85] animate-modal">
+    <div class="flex items-start gap-3">
+      <span class="text-xl flex-shrink-0">📌</span>
+      <div class="flex-1 text-xs leading-relaxed">
+        <p class="font-bold text-sm mb-0.5">Chào mừng tới InstaClone!</p>
+        <p class="text-gray-600 dark:text-gray-300">Web tui tự code (Bản Beta). Chơi vui vẻ văn minh, thấy lỗi hay cần Tick xanh cho đẹp thì cứ bấm <b>Góp ý</b> cho Admin nha!</p>
+      </div>
+      <button onclick="document.getElementById('welcomeNoteBox').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 text-lg leading-none">&times;</button>
+    </div>
+  </div>
 
   <header class="md:hidden fixed top-0 left-0 right-0 h-14 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-gray-200 dark:border-zinc-800 px-4 flex items-center justify-between z-40">
     <a href="#" onclick="showHome(); return false;" class="logo-font text-3xl">InstaClone</a>
@@ -105,6 +126,9 @@
     </div>
 
     <div class="space-y-1 border-t dark:border-zinc-800 pt-3">
+      <button onclick="sendFeedback()" class="w-full flex items-center gap-4 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 text-sm transition">
+        <i class="fa-regular fa-comment-dots text-xl w-6 text-center"></i><span>Góp ý / Báo lỗi</span>
+      </button>
       <button onclick="openSettingsModal()" class="w-full flex items-center gap-4 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 text-sm transition">
         <i class="fa-solid fa-gear text-xl w-6 text-center"></i><span>Cài đặt & Tick xanh</span>
       </button>
@@ -402,6 +426,9 @@
           <div id="verifyRequestBox"></div>
         </div>
       </div>
+      <button onclick="sendFeedback()" class="w-full border dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2">
+        <i class="fa-regular fa-comment-dots text-blue-500"></i><span>Gửi góp ý / Báo lỗi cho Admin</span>
+      </button>
       <div class="border-t dark:border-zinc-800 pt-3 flex items-center justify-between">
         <span class="text-sm font-medium">Chế độ tối (Dark Mode)</span>
         <button onclick="toggleDarkMode()" class="bg-gray-100 dark:bg-zinc-800 px-3 py-1.5 rounded-lg text-xs font-semibold">Bật / Tắt</button>
@@ -789,6 +816,7 @@
     }
 
     async function initApp() {
+      showWelcomeNote();
       const { data: { session } } = await sb.auth.getSession();
       currentUser = session?.user || null;
       await syncMyProfile();
@@ -1354,6 +1382,7 @@
 
     async function changeUsername() {
       if (!currentUser) return;
+      if (profilesMap[currentUser.id]?.username.toLowerCase() === 'test') return alert('Đây là tài khoản dùng thử, không thể đổi tên!');
       const newName = document.getElementById('settingsUsernameInput').value.trim();
       if (newName.length < 2) return alert('Tên người dùng phải ít nhất 2 ký tự!');
       const { error } = await sb.from('profiles').update({ username: newName }).eq('id', currentUser.id);
@@ -1365,6 +1394,7 @@
 
     async function changePassword() {
       if (!currentUser) return;
+      if (profilesMap[currentUser.id]?.username.toLowerCase() === 'test') return alert('Đây là tài khoản dùng thử, không thể đổi mật khẩu!');
       const newPass = document.getElementById('settingsPasswordInput').value;
       if (newPass.length < 6) return alert('Mật khẩu phải tối thiểu 6 ký tự!');
       const { error } = await sb.auth.updateUser({ password: newPass });
@@ -3162,7 +3192,30 @@
     window.addEventListener('beforeunload', () => {
       if (callState !== 'idle') endCall(true);
     });
-
+    async function sendFeedback() {
+      if (!currentUser) return openModal('authModal');
+      const text = prompt('Nhập góp ý hoặc báo lỗi để gửi tới Admin:');
+      if (!text || !text.trim()) return;
+      const adminProf = Object.values(profilesMap).find(p => p.is_admin);
+      if (!adminProf) return showToast('Hiện chưa tìm thấy tài khoản Admin!');
+      const { error } = await sb.from('messages').insert({
+        sender_id: currentUser.id,
+        receiver_id: adminProf.id,
+        content: `📩 [GÓP Ý]: ${text.trim()}`
+      });
+      if (error) return alert('Lỗi gửi góp ý: ' + error.message);
+      showToast('Đã gửi góp ý tới Admin! Cảm ơn bạn ❤️');
+    }
+    let welcomeNoteTimer = null;
+    function showWelcomeNote() {
+      const box = document.getElementById('welcomeNoteBox');
+      if (!box) return;
+      box.classList.remove('hidden');
+      clearTimeout(welcomeNoteTimer);
+      welcomeNoteTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 10000);
+    }
     initApp();
   </script>
 </body>
