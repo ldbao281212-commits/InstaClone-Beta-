@@ -1,0 +1,3169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📸</text></svg>" />
+  <title>InstaClone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Inter:wght@400;500;600;700;800&display=swap');
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .logo-font { font-family: 'Grand Hotel', cursive; }
+    .story-ring { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+    #profileBadgesArea svg { width: 22px; height: 22px; }
+    .tsbvh-text { background: linear-gradient(180deg, #fde047 0%, #f97316 55%, #ef4444 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card { animation: fadeSlideUp 0.22s ease-out; }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-modal { animation: modalPop 0.16s ease-out; }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot { display: inline-block; width: 5px; height: 5px; border-radius: 9999px; background: currentColor; animation: typingBounce 1.2s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+  </style>
+</head>
+<body class="bg-[#fafafa] dark:bg-black text-gray-900 dark:text-gray-100 transition-colors duration-200">
+
+  <div id="toastMsg" class="hidden fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 dark:bg-white text-white dark:text-black px-4 py-2 rounded-full text-xs font-semibold shadow-xl z-[90] animate-modal"></div>
+
+  <header class="md:hidden fixed top-0 left-0 right-0 h-14 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-gray-200 dark:border-zinc-800 px-4 flex items-center justify-between z-40">
+    <a href="#" onclick="showHome(); return false;" class="logo-font text-3xl">InstaClone</a>
+    <div class="flex items-center gap-4 text-xl">
+      <button onclick="showTsbvhCollab()" class="text-orange-500" title="TSBVH Collab"><i class="fa-solid fa-fire"></i></button>
+      <button onclick="openAdminPanel()" id="mobileAdminBtn" class="hidden text-blue-500"><i class="fa-solid fa-shield-halved"></i></button>
+      <button onclick="openNotifications()" class="relative">
+        <i class="fa-regular fa-heart"></i>
+        <span id="notifBadgeMobile" class="hidden absolute -top-1 -right-1.5 bg-red-500 text-white text-[9px] font-bold px-1 rounded-full"></span>
+      </button>
+      <button onclick="openChatModal()" class="relative">
+        <i class="fa-regular fa-paper-plane"></i>
+        <span id="chatBadgeMobile" class="hidden absolute -top-1 -right-1.5 bg-red-500 text-white text-[9px] font-bold px-1 rounded-full"></span>
+      </button>
+      <button onclick="openSettingsModal()"><i class="fa-solid fa-gear"></i></button>
+    </div>
+  </header>
+
+  <aside class="hidden md:flex fixed top-0 left-0 bottom-0 w-60 bg-white dark:bg-zinc-950 border-r border-gray-200 dark:border-zinc-800 flex-col justify-between p-4 z-40">
+    <div>
+      <a href="#" onclick="showHome(); return false;" class="logo-font text-3xl px-3 py-4 block">InstaClone</a>
+      <nav class="space-y-1 mt-2">
+        <button onclick="showHome()" id="navBtn-home" class="w-full flex items-center gap-4 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 font-semibold text-sm transition">
+          <i class="fa-solid fa-house text-xl w-6 text-center"></i><span>Trang chủ</span>
+        </button>
+        <button onclick="showExplore()" id="navBtn-explore" class="w-full flex items-center gap-4 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 text-sm transition">
+          <i class="fa-regular fa-compass text-xl w-6 text-center"></i><span>Khám phá</span>
+        </button>
+        <button onclick="showReels()" id="navBtn-reels" class="w-full flex items-center gap-4 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 text-sm transition">
+          <i class="fa-solid fa-clapperboard text-xl w-6 text-center"></i><span>Reels (Video)</span>
+        </button>
+        <button onclick="openChatModal()" class="w-full flex items-center justify-between px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 text-sm transition">
+          <span class="flex items-center gap-4"><i class="fa-regular fa-paper-plane text-xl w-6 text-center"></i><span>Tin nhắn</span></span>
+          <span id="chatBadgeDesktop" class="hidden bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full"></span>
+        </button>
+        <button onclick="openNotifications()" class="w-full flex items-center justify-between px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 text-sm transition">
+          <span class="flex items-center gap-4"><i class="fa-regular fa-heart text-xl w-6 text-center"></i><span>Thông báo</span></span>
+          <span id="notifBadgeDesktop" class="hidden bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full"></span>
+        </button>
+        <button onclick="openPostModal('post')" class="w-full flex items-center gap-4 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 text-sm transition">
+          <i class="fa-regular fa-square-plus text-xl w-6 text-center"></i><span>Tạo bài viết</span>
+        </button>
+        <button onclick="openMyProfile()" id="navBtn-profile" class="w-full flex items-center gap-4 px-3 py-3 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 text-sm transition">
+          <i class="fa-regular fa-user text-xl w-6 text-center"></i><span>Trang cá nhân</span>
+        </button>
+        <button onclick="showTsbvhCollab()" id="navBtn-tsbvh" class="w-full flex items-center justify-between px-3 py-3 rounded-lg bg-gradient-to-r from-orange-500/10 to-red-500/10 hover:from-orange-500/20 hover:to-red-500/20 text-orange-600 dark:text-orange-400 font-semibold text-sm transition">
+          <span class="flex items-center gap-4"><i class="fa-solid fa-fire text-xl w-6 text-center"></i><span>TSBVH</span>
+          <span class="bg-gradient-to-r from-orange-500 to-red-600 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded">AD</span>
+        </button>
+        <button onclick="openAdminPanel()" id="desktopAdminBtn" class="hidden w-full flex items-center gap-4 px-3 py-3 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/30 text-blue-500 font-semibold text-sm transition">
+          <i class="fa-solid fa-shield-halved text-xl w-6 text-center"></i><span>Quản lý Admin</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="space-y-1 border-t dark:border-zinc-800 pt-3">
+      <button onclick="openSettingsModal()" class="w-full flex items-center gap-4 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 text-sm transition">
+        <i class="fa-solid fa-gear text-xl w-6 text-center"></i><span>Cài đặt & Tick xanh</span>
+      </button>
+      <button onclick="toggleDarkMode()" class="w-full flex items-center gap-4 px-3 py-2.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-900 text-sm transition">
+        <i id="themeIcon" class="fa-regular fa-moon text-xl w-6 text-center"></i><span>Giao diện Sáng/Tối</span>
+      </button>
+      <div id="sidebarAuthBtn"></div>
+    </div>
+  </aside>
+
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 h-12 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-t border-gray-200 dark:border-zinc-800 flex items-center justify-around text-xl z-40">
+    <button onclick="showHome()"><i class="fa-solid fa-house"></i></button>
+    <button onclick="showExplore()"><i class="fa-regular fa-compass"></i></button>
+    <button onclick="openPostModal('post')"><i class="fa-regular fa-square-plus"></i></button>
+    <button onclick="showReels()"><i class="fa-solid fa-clapperboard"></i></button>
+    <button onclick="openMyProfile()"><i class="fa-regular fa-user"></i></button>
+  </nav>
+
+  <div class="md:pl-60 pt-16 md:pt-8 pb-20">
+    <div class="max-w-4xl mx-auto px-2 sm:px-6 flex justify-center gap-8">
+
+      <main class="w-full max-w-[560px]">
+        <div id="storiesBar" class="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-xl p-3 mb-4 flex items-center gap-4 overflow-x-auto no-scrollbar"></div>
+
+        <div id="feedFilterBar" class="flex flex-wrap items-center gap-2 mb-4">
+          <button onclick="setFeedFilter('all')" id="filterAllBtn" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-gray-900 text-white dark:bg-white dark:text-black transition">Dành cho bạn</button>
+          <button onclick="setFeedFilter('following')" id="filterFollowingBtn" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-zinc-900 border dark:border-zinc-800 text-gray-600 dark:text-gray-300 transition">Đang theo dõi</button>
+          <span id="hashtagFilterPill" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-500 text-white">
+            <span id="hashtagFilterText"></span>
+            <button onclick="clearHashtagFilter()" class="hover:opacity-70">&times;</button>
+          </span>
+        </div>
+
+        <section id="exploreSection" class="hidden animate-card">
+          <div class="mb-4 relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-sm"></i>
+            <input id="searchInput" type="text" placeholder="Tìm kiếm người dùng, @tên hoặc #hashtag..." oninput="renderExplore()"
+              class="w-full bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+          </div>
+          <div id="exploreUsersResult" class="hidden mb-4 bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-xl p-3"></div>
+          <div id="exploreGrid" class="grid grid-cols-3 gap-1 sm:gap-2"></div>
+        </section>
+
+        <section id="reelsSection" class="hidden space-y-6"></section>
+
+        <!-- MỤC COLLAB TSBVH -->
+        <section id="tsbvhSection" class="hidden space-y-4 animate-card">
+          <div class="relative overflow-hidden rounded-2xl bg-zinc-950 border border-orange-500/30 p-6 text-white shadow-xl">
+            <div class="absolute -top-20 -right-20 w-56 h-56 bg-orange-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-20 -left-20 w-56 h-56 bg-red-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 text-center space-y-3">
+              <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1 rounded-full text-[11px] font-semibold text-amber-300">
+                <i class="fa-solid fa-handshake"></i>
+                <span>TSBVH</span>
+              </div>
+              <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight tsbvh-text drop-shadow">TSBVH</h1>
+              <p class="text-xs uppercase tracking-widest text-gray-400 font-semibold">The Strongest Battlegrounds Viet Hub</p>
+              <p class="text-sm text-gray-300 leading-relaxed max-w-md mx-auto">
+                Cộng đồng TSB lớn nhất Việt Nam — nơi quy tụ võ sĩ tài năng, các Clan hùng mạnh, giải đấu PVP kịch tính và bảng xếp hạng minh bạch.
+              </p>
+
+              <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                <a href="https://tsbvh.com/" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 hover:opacity-90 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-orange-500/25 transition">
+                  <span>Truy cập TSBVH.com</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                </a>
+                <button onclick="filterByHashtag('#TSBVH')"
+                  class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-gray-200 font-semibold text-sm px-4 py-2.5 rounded-xl transition">
+                  <i class="fa-solid fa-hashtag text-orange-400"></i>
+                  <span>Bài viết #TSBVH</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <a href="https://tsbvh.com/" target="_blank" rel="noopener noreferrer"
+              class="bg-zinc-950 border border-zinc-800 hover:border-orange-500/50 rounded-xl p-4 text-white transition group block">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-400"><i class="fa-solid fa-trophy"></i></span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-gray-400">XẾP HẠNG</span>
+              </div>
+              <h3 class="font-bold text-sm mb-1 group-hover:text-amber-400 transition">Bảng Xếp Hạng & Clan</h3>
+              <p class="text-xs text-gray-400 leading-relaxed">Xem top võ sĩ mạnh nhất server và danh sách các thế lực Clan Việt Nam.</p>
+            </a>
+
+            <a href="https://tsbvh.com/" target="_blank" rel="noopener noreferrer"
+              class="bg-zinc-950 border border-zinc-800 hover:border-orange-500/50 rounded-xl p-4 text-white transition group block">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-blue-400"><i class="fa-solid fa-book-open"></i></span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-gray-400">CHI TIẾT</span>
+              </div>
+              <h3 class="font-bold text-sm mb-1 group-hover:text-blue-400 transition">Thông Tin & Luật Lệ</h3>
+              <p class="text-xs text-gray-400 leading-relaxed">Hệ thống sức mạnh, quy định chung và luật thi đấu PVP công bằng.</p>
+            </a>
+
+            <a href="https://tsbvh.com/" target="_blank" rel="noopener noreferrer"
+              class="bg-zinc-950 border border-zinc-800 hover:border-orange-500/50 rounded-xl p-4 text-white transition group block">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-emerald-400"><i class="fa-solid fa-gamepad"></i></span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-gray-400">ĐĂNG KÝ</span>
+              </div>
+              <h3 class="font-bold text-sm mb-1 group-hover:text-emerald-400 transition">Liên Kết Roblox</h3>
+              <p class="text-xs text-gray-400 leading-relaxed">Xác thực tài khoản Roblox để tham gia hệ thống xếp hạng TSBVH.</p>
+            </a>
+          </div>
+
+          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-white">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400 text-center mb-3">
+              <i class="fa-solid fa-chart-simple mr-1 text-orange-400"></i> Thống kê cộng đồng TSBVH
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+              <div class="bg-zinc-900/80 border border-zinc-800 rounded-lg p-3">
+                <p class="text-lg font-extrabold text-indigo-400">18.597+</p>
+                <p class="text-[10px] text-gray-400 uppercase mt-0.5">Thành viên</p>
+              </div>
+              <div class="bg-zinc-900/80 border border-zinc-800 rounded-lg p-3">
+                <p class="text-lg font-extrabold text-amber-400">53+</p>
+                <p class="text-[10px] text-gray-400 uppercase mt-0.5">Tổng Clan</p>
+              </div>
+              <div class="bg-zinc-900/80 border border-zinc-800 rounded-lg p-3">
+                <p class="text-lg font-extrabold text-red-400">183+</p>
+                <p class="text-[10px] text-gray-400 uppercase mt-0.5">Trận đã tổ chức</p>
+              </div>
+              <div class="bg-zinc-900/80 border border-zinc-800 rounded-lg p-3">
+                <p class="text-lg font-extrabold text-emerald-400">3.861+</p>
+                <p class="text-[10px] text-gray-400 uppercase mt-0.5">Ticket đã xử lý</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-xl p-4 flex items-center justify-between gap-3">
+            <div class="text-xs">
+              <p class="font-bold">Chia sẻ khoảnh khắc TSB của bạn!</p>
+              <p class="text-gray-500 mt-0.5">Đăng video combo hoặc ảnh thắng giải kèm chữ <b>#TSBVH</b> để hiện trong mục này.</p>
+            </div>
+            <button onclick="openPostModal('post'); document.getElementById('postCaptionInput').value='#TSBVH ';" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex-shrink-0">
+              Đăng bài ngay
+            </button>
+          </div>
+        </section>
+
+        <section id="profileSection" class="hidden mb-6 animate-card">
+          <div class="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-xl p-5 mb-4">
+            <div class="flex items-center gap-5 sm:gap-6">
+              <div id="profileAvatarBox" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex-shrink-0"></div>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                  <h2 id="profileUsername" class="text-xl font-bold truncate"></h2>
+                  <span id="profileBadgesArea" class="inline-flex items-center gap-1"></span>
+                  <div id="profileActionBtn" class="flex flex-wrap items-center gap-2"></div>
+                </div>
+                <div class="flex gap-4 sm:gap-5 text-sm mb-2">
+                  <span><b id="statPosts">0</b> bài viết</span>
+                  <button onclick="openFollowsModal('followers')" class="hover:underline"><b id="statFollowers">0</b> người theo dõi</button>
+                  <button onclick="openFollowsModal('following')" class="hover:underline"><b id="statFollowing">0</b> đang theo dõi</button>
+                </div>
+                <p id="profileFullName" class="font-semibold text-sm"></p>
+                <p id="profileBio" class="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-line"></p>
+              </div>
+            </div>
+          </div>
+
+          <div id="profileTabs" class="hidden flex justify-center gap-12 border-t dark:border-zinc-800 mb-3 text-xs font-semibold tracking-wider">
+            <button onclick="switchProfileTab('posts')" id="tabPostsBtn" class="py-3 border-t-2 border-gray-900 dark:border-white flex items-center gap-1.5">
+              <i class="fa-solid fa-table-cells"></i> BÀI VIẾT
+            </button>
+            <button onclick="switchProfileTab('saved')" id="tabSavedBtn" class="py-3 border-t-2 border-transparent text-gray-400 flex items-center gap-1.5">
+              <i class="fa-regular fa-bookmark"></i> ĐÃ LƯU
+            </button>
+          </div>
+
+          <div id="profileGrid" class="grid grid-cols-3 gap-1 sm:gap-2"></div>
+        </section>
+
+        <div id="feedContainer" class="space-y-6">
+          <!-- Skeleton Loading mượt -->
+          <div class="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-xl p-4 space-y-3 animate-pulse">
+            <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full bg-gray-200 dark:bg-zinc-800"></div><div class="h-3 w-32 bg-gray-200 dark:bg-zinc-800 rounded"></div></div>
+            <div class="h-72 bg-gray-200 dark:bg-zinc-800 rounded-lg"></div>
+            <div class="h-3 w-48 bg-gray-200 dark:bg-zinc-800 rounded"></div>
+          </div>
+          <div class="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-xl p-4 space-y-3 animate-pulse">
+            <div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full bg-gray-200 dark:bg-zinc-800"></div><div class="h-3 w-28 bg-gray-200 dark:bg-zinc-800 rounded"></div></div>
+            <div class="h-64 bg-gray-200 dark:bg-zinc-800 rounded-lg"></div>
+          </div>
+        </div>
+
+        <div id="loadMoreBox" class="hidden mt-6 text-center">
+          <button onclick="loadMorePosts()" id="loadMoreBtn" class="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800 px-6 py-2.5 rounded-full text-xs font-semibold shadow-sm transition">
+            Xem thêm bài viết
+          </button>
+        </div>
+      </main>
+
+      <aside id="rightSidebar" class="hidden lg:block w-72 flex-shrink-0 pt-2">
+        <div id="myMiniProfile" class="mb-5"></div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold text-gray-500">Gợi ý & Đang hoạt động</span>
+          <button onclick="showExplore()" class="text-xs font-semibold hover:opacity-70">Xem tất cả</button>
+        </div>
+        <div id="suggestedUsersList" class="space-y-3"></div>
+
+        <!-- BANNER NHỎ COLLAB TSBVH -->
+        <div onclick="showTsbvhCollab()" class="mt-6 cursor-pointer rounded-xl bg-zinc-950 border border-orange-500/30 hover:border-orange-500 p-3.5 text-white transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-sm font-extrabold tsbvh-text">TSB VIỆT HUB</span>
+            <span class="text-[9px] bg-orange-500/20 text-orange-400 font-bold px-1.5 py-0.5 rounded">OFFICIAL</span>
+          </div>
+          <p class="text-[11px] text-gray-400 leading-snug">Cộng đồng The Strongest Battlegrounds Việt Nam.</p>
+          <span class="inline-block text-[11px] text-orange-400 font-semibold mt-2 group-hover:underline">Khám phá ngay &rarr;</span>
+        </div>
+
+        <p class="text-[11px] text-gray-400 mt-4">© 2026 InstaClone • VS Code & Supabase</p>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- MODAL LƯỢT THÍCH -->
+  <div id="likesModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('likesModal')">
+    <div class="bg-white dark:bg-zinc-900 rounded-xl max-w-sm w-full max-h-[65vh] flex flex-col overflow-hidden animate-modal">
+      <div class="border-b dark:border-zinc-800 px-4 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Lượt thích & Cảm xúc</h3>
+        <button onclick="closeModal('likesModal')" class="text-xl text-gray-400">&times;</button>
+      </div>
+      <div id="likesModalList" class="flex-1 overflow-y-auto divide-y dark:divide-zinc-800"></div>
+    </div>
+  </div>
+
+  <!-- MODAL NGƯỜI THEO DÕI / ĐANG THEO DÕI -->
+  <div id="followsModal" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('followsModal')">
+    <div class="bg-white dark:bg-zinc-900 rounded-xl max-w-sm w-full max-h-[65vh] flex flex-col overflow-hidden animate-modal">
+      <div class="border-b dark:border-zinc-800 px-4 py-3 flex items-center justify-between">
+        <h3 id="followsModalTitle" class="font-bold text-sm">Người theo dõi</h3>
+        <button onclick="closeModal('followsModal')" class="text-xl text-gray-400">&times;</button>
+      </div>
+      <div id="followsModalList" class="flex-1 overflow-y-auto divide-y dark:divide-zinc-800"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ / QUÊN MẬT KHẨU -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('authModal')">
+    <div class="bg-white dark:bg-zinc-900 rounded-xl max-w-sm w-full p-6 relative animate-modal">
+      <button onclick="closeModal('authModal')" class="absolute top-3 right-4 text-gray-400 text-xl">&times;</button>
+      <h1 class="logo-font text-4xl text-center mb-6">InstaClone</h1>
+      <form onsubmit="handleAuth(event)" class="space-y-3">
+        <input id="usernameInput" type="text" placeholder="Tên người dùng (vd: nam_nguyen)" 
+          class="hidden w-full border dark:border-zinc-700 rounded-md px-3 py-2 text-sm bg-gray-50 dark:bg-zinc-800 focus:outline-none" />
+        <input id="emailInput" type="text" required placeholder="Tên đăng nhập hoặc Email" 
+          class="w-full border dark:border-zinc-700 rounded-md px-3 py-2 text-sm bg-gray-50 dark:bg-zinc-800 focus:outline-none" />
+        <input id="passwordInput" type="password" required minlength="6" placeholder="Mật khẩu (tối thiểu 6 ký tự)" 
+          class="w-full border dark:border-zinc-700 rounded-md px-3 py-2 text-sm bg-gray-50 dark:bg-zinc-800 focus:outline-none" />
+        <p id="authError" class="text-red-500 text-xs hidden"></p>
+        <button type="submit" id="authSubmitBtn" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-lg text-sm transition">Đăng nhập</button>
+      </form>
+      <div class="mt-3 text-center">
+        <button id="forgotPassBtn" type="button" onclick="handleForgotPassword()" class="text-xs text-gray-500 hover:text-blue-500">Quên mật khẩu?</button>
+      </div>
+      <div class="mt-4 text-center text-sm border-t dark:border-zinc-800 pt-4">
+        <span id="authSwitchText">Chưa có tài khoản?</span>
+        <button onclick="toggleAuthMode()" id="authSwitchBtn" class="text-blue-500 font-semibold ml-1">Đăng ký</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CÀI ĐẶT -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="bg-white dark:bg-zinc-900 rounded-xl max-w-md w-full p-5 space-y-4 max-h-[85vh] overflow-y-auto animate-modal">
+      <div class="flex justify-between items-center border-b dark:border-zinc-800 pb-3">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-gear mr-2"></i>Cài đặt & Tick xanh</h3>
+        <button onclick="closeModal('settingsModal')" class="text-xl text-gray-400">&times;</button>
+      </div>
+      <div id="settingsLoggedOutBox" class="hidden text-center py-4 text-sm text-gray-500">Bạn chưa đăng nhập!</div>
+      <div id="settingsLoggedInBox" class="space-y-4">
+        <p class="text-xs text-gray-500">Email: <b id="settingsEmailText" class="text-gray-800 dark:text-gray-200"></b></p>
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-gray-500">Đổi tên người dùng (Username)</label>
+          <div class="flex gap-2">
+            <input id="settingsUsernameInput" type="text" class="flex-1 border dark:border-zinc-700 bg-transparent rounded-lg px-3 py-2 text-sm" />
+            <button onclick="changeUsername()" class="bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold px-4 rounded-lg">Lưu tên</button>
+          </div>
+        </div>
+        <div class="space-y-1.5 border-t dark:border-zinc-800 pt-3">
+          <label class="block text-xs font-semibold text-gray-500">Đổi mật khẩu mới</label>
+          <div class="flex gap-2">
+            <input id="settingsPasswordInput" type="password" minlength="6" placeholder="Tối thiểu 6 ký tự..." class="flex-1 border dark:border-zinc-700 bg-transparent rounded-lg px-3 py-2 text-sm" />
+            <button onclick="changePassword()" class="bg-zinc-800 dark:bg-white text-white dark:text-black text-xs font-semibold px-4 rounded-lg">Đổi MK</button>
+          </div>
+        </div>
+        <div class="border-t dark:border-zinc-800 pt-3 space-y-2">
+          <label class="block text-xs font-semibold text-blue-500">Xác minh tài khoản (Tick xanh)</label>
+          <div id="verifyRequestBox"></div>
+        </div>
+      </div>
+      <div class="border-t dark:border-zinc-800 pt-3 flex items-center justify-between">
+        <span class="text-sm font-medium">Chế độ tối (Dark Mode)</span>
+        <button onclick="toggleDarkMode()" class="bg-gray-100 dark:bg-zinc-800 px-3 py-1.5 rounded-lg text-xs font-semibold">Bật / Tắt</button>
+      </div>
+      <button id="settingsLogoutBtn" onclick="closeModal('settingsModal'); sb.auth.signOut();" class="hidden w-full bg-red-500/10 text-red-500 font-semibold py-2 rounded-lg text-sm">Đăng xuất tài khoản</button>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="adminPanelModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('adminPanelModal')">
+    <div class="bg-white dark:bg-zinc-900 rounded-xl max-w-lg w-full max-h-[82vh] flex flex-col overflow-hidden animate-modal">
+      <div class="border-b dark:border-zinc-800 px-4 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm text-blue-500 flex items-center gap-2"><i class="fa-solid fa-shield-halved"></i>Bảng điều khiển Admin</h3>
+        <button onclick="closeModal('adminPanelModal')" class="text-xl text-gray-400">&times;</button>
+      </div>
+      <div class="flex border-b dark:border-zinc-800 text-xs font-semibold">
+        <button onclick="switchAdminTab('verify')" id="adminTabVerify" class="flex-1 py-2.5 border-b-2 border-blue-500 text-blue-500">Đơn Tick xanh</button>
+        <button onclick="switchAdminTab('badges')" id="adminTabBadges" class="flex-1 py-2.5 border-b-2 border-transparent text-gray-400">Cấp Huy hiệu</button>
+        <button onclick="switchAdminTab('reports')" id="adminTabReports" class="flex-1 py-2.5 border-b-2 border-transparent text-gray-400">Báo cáo</button>
+      </div>
+      <div id="adminPanelBody" class="flex-1 overflow-y-auto divide-y dark:divide-zinc-800"></div>
+    </div>
+  </div>
+
+  <!-- MODAL TẠO BÀI VIẾT / STORY -->
+  <div id="postModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closePostModal()">
+    <div class="bg-white dark:bg-zinc-900 rounded-xl max-w-md w-full overflow-hidden animate-modal">
+      <div class="border-b dark:border-zinc-800 px-4 py-3 flex items-center justify-between">
+        <button onclick="closePostModal()" class="text-gray-500 text-sm">Hủy</button>
+        <h3 id="postModalTitle" class="font-semibold text-sm">Tạo bài viết mới</h3>
+        <button onclick="submitPost()" id="sharePostBtn" class="text-blue-500 font-semibold text-sm">Chia sẻ</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="statusPreviewWrapper" class="rounded-lg transition-all">
+          <textarea id="postCaptionInput" rows="4" placeholder="Bạn đang nghĩ gì thế? (Có thể tag @tên_bạn, #hashtag hoặc thêm ảnh)" 
+            class="w-full border dark:border-zinc-700 bg-transparent rounded-lg p-3 text-sm focus:outline-none"></textarea>
+        </div>
+        <div id="bgPickerRow" class="flex items-center gap-2">
+          <span class="text-xs text-gray-500 mr-1">Nền chữ:</span>
+          <button type="button" onclick="selectBgStyle('')" class="w-6 h-6 rounded-full border-2 border-gray-400 bg-white dark:bg-zinc-800"></button>
+          <button type="button" onclick="selectBgStyle('bg-gradient-to-tr from-pink-500 via-red-500 to-yellow-500 text-white')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-pink-500 via-red-500 to-yellow-500"></button>
+          <button type="button" onclick="selectBgStyle('bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 text-white')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600"></button>
+          <button type="button" onclick="selectBgStyle('bg-gradient-to-tr from-emerald-500 to-teal-700 text-white')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-700"></button>
+          <button type="button" onclick="selectBgStyle('bg-gradient-to-tr from-zinc-900 to-zinc-700 text-white')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-zinc-900 to-zinc-700 border dark:border-zinc-600"></button>
+        </div>
+        <label class="block border-2 border-dashed border-gray-300 dark:border-zinc-700 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-800/50">
+          <input id="postImageInput" type="file" accept="image/*,video/*" multiple class="hidden" onchange="previewMedia(event)" />
+          <div id="imagePreviewBox" class="text-gray-400 text-xs">
+            <i class="fa-solid fa-photo-film text-2xl mb-1 block"></i>
+            <span id="uploadHintText">Thêm Ảnh hoặc Video (Không bắt buộc)</span>
+          </div>
+          <div id="multiPreviewContainer" class="hidden grid grid-cols-3 gap-2 max-h-44 overflow-y-auto"></div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL THÔNG BÁO -->
+  <div id="notificationsModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('notificationsModal')">
+    <div class="bg-white dark:bg-zinc-900 rounded-xl max-w-md w-full max-h-[75vh] flex flex-col overflow-hidden animate-modal">
+      <div class="border-b dark:border-zinc-800 px-4 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Thông báo</h3>
+        <button onclick="closeModal('notificationsModal')" class="text-xl text-gray-400">&times;</button>
+      </div>
+      <div id="notificationsList" class="flex-1 overflow-y-auto divide-y dark:divide-zinc-800"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CHỈNH SỬA PROFILE -->
+  <div id="editProfileModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('editProfileModal')">
+    <div class="bg-white dark:bg-zinc-900 rounded-xl max-w-md w-full p-5 space-y-4 animate-modal">
+      <div class="flex justify-between items-center border-b dark:border-zinc-800 pb-3">
+        <h3 class="font-semibold">Chỉnh sửa trang cá nhân</h3>
+        <button onclick="closeModal('editProfileModal')" class="text-xl text-gray-400">&times;</button>
+      </div>
+      <div>
+        <label class="block text-xs text-gray-500 mb-1">Đổi ảnh đại diện (Avatar)</label>
+        <input id="editAvatarInput" type="file" accept="image/*" class="text-sm w-full" />
+      </div>
+      <div>
+        <label class="block text-xs text-gray-500 mb-1">Tên hiển thị</label>
+        <input id="editFullNameInput" type="text" placeholder="Họ và tên..." class="w-full border dark:border-zinc-700 bg-transparent rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs text-gray-500 mb-1">Tiểu sử (Bio)</label>
+        <textarea id="editBioInput" rows="3" placeholder="Giới thiệu bản thân..." class="w-full border dark:border-zinc-700 bg-transparent rounded-lg px-3 py-2 text-sm"></textarea>
+      </div>
+      <button onclick="saveProfile()" id="saveProfileBtn" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-lg text-sm">Lưu thay đổi</button>
+    </div>
+  </div>
+
+  <!-- STORY VIEWER -->
+  <div id="storyViewerModal" class="hidden fixed inset-0 bg-black/95 z-50 flex items-center justify-center">
+    <div class="relative max-w-md w-full h-[92vh] bg-zinc-900 sm:rounded-2xl overflow-hidden flex flex-col justify-between shadow-2xl">
+      <div class="z-20 p-3 bg-gradient-to-b from-black/80 via-black/40 to-transparent">
+        <div id="storyBarsContainer" class="flex gap-1 mb-2.5"></div>
+        <div class="flex items-center justify-between text-white">
+          <button onclick="openProfileFromStory()" class="flex items-center gap-2.5 font-semibold text-sm">
+            <div id="storyViewerAvatar"></div>
+            <span id="storyViewerUser" class="flex items-center gap-1"></span>
+            <span id="storyViewerTime" class="text-xs text-gray-300 font-normal ml-1"></span>
+          </button>
+          <div class="flex items-center gap-3">
+            <button id="storyDeleteBtn" onclick="deleteCurrentStory()" class="hidden text-sm text-gray-200 hover:text-red-400" title="Xóa Story"><i class="fa-regular fa-trash-can"></i></button>
+            <button onclick="closeStoryViewer()" class="text-2xl leading-none">&times;</button>
+          </div>
+        </div>
+      </div>
+      <img id="storyViewerImg" class="w-full h-full object-contain absolute inset-0 z-0" />
+      <button onclick="prevStory()" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+      <button onclick="nextStory()" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+      <form id="storyReplyForm" onsubmit="replyToStory(event)" class="z-20 p-3 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-center gap-2.5">
+        <input id="storyReplyInput" type="text" placeholder="Gửi tin nhắn trả lời tin..." class="flex-1 bg-transparent border border-white/50 text-white placeholder-white/70 rounded-full px-4 py-2 text-xs focus:outline-none focus:border-white" />
+        <button type="button" onclick="heartStory()" class="text-white text-xl hover:scale-125 transition"><i class="fa-regular fa-heart"></i></button>
+        <button type="submit" class="text-white text-lg hover:text-blue-400"><i class="fa-regular fa-paper-plane"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHAT MODAL -->
+  <div id="chatModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeModal('chatModal')">
+    <div class="bg-white dark:bg-zinc-900 sm:rounded-xl max-w-2xl w-full h-full sm:h-[82vh] flex overflow-hidden border dark:border-zinc-800 animate-modal">
+      <div id="chatSidebarPane" class="w-full sm:w-1/3 border-r dark:border-zinc-800 flex flex-col">
+        <div class="p-3 border-b dark:border-zinc-800 font-bold text-sm flex justify-between items-center">
+          <span>Tin nhắn</span>
+          <div class="flex items-center gap-2">
+            <button onclick="openCreateGroupModal()" title="Tạo nhóm chat mới" class="bg-blue-500 hover:bg-blue-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full flex items-center gap-1">
+              <i class="fa-solid fa-plus text-[10px]"></i> Tạo nhóm
+            </button>
+            <button onclick="closeModal('chatModal')" class="sm:hidden text-xl text-gray-400 ml-1">&times;</button>
+          </div>
+        </div>
+        <div id="chatUsersList" class="flex-1 overflow-y-auto divide-y dark:divide-zinc-800"></div>
+      </div>
+      <div id="chatMainPane" class="hidden sm:flex flex-1 flex-col">
+        <div class="p-3 border-b dark:border-zinc-800 flex justify-between items-center gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button onclick="backToChatList()" class="sm:hidden text-gray-500 hover:text-gray-900 mr-1"><i class="fa-solid fa-arrow-left"></i></button>
+            <span id="chatPartnerName" class="font-semibold text-sm flex items-center gap-1.5 min-w-0">Chọn phòng chat</span>
+          </div>
+          <div class="flex items-center gap-3 flex-shrink-0">
+            <button id="groupManageBtn" onclick="openGroupMembersModal()" title="Thành viên nhóm" class="hidden text-gray-500 hover:text-blue-500 text-base"><i class="fa-solid fa-user-plus"></i></button>
+            <div id="chatCallActions" class="hidden items-center gap-3">
+              <button onclick="startCall(false)" title="Gọi thoại" class="text-blue-500 hover:text-blue-600 text-base"><i class="fa-solid fa-phone"></i></button>
+              <button onclick="startCall(true)" title="Gọi Video" class="text-blue-500 hover:text-blue-600 text-lg"><i class="fa-solid fa-video"></i></button>
+            </div>
+            <button onclick="closeModal('chatModal')" class="text-xl text-gray-400">&times;</button>
+          </div>
+        </div>
+
+        <div id="chatMessagesBox" class="flex-1 p-3 overflow-y-auto space-y-3 text-sm bg-gray-50 dark:bg-zinc-950"></div>
+
+        <!-- TRẠNG THÁI ĐANG NHẬP -->
+        <div id="chatTypingIndicator" class="hidden px-4 py-1 text-xs text-gray-500 bg-gray-50 dark:bg-zinc-950 flex items-center gap-1.5">
+          <span id="chatTypingName" class="font-medium"></span>
+          <span>đang nhập</span>
+          <span class="inline-flex gap-0.5 items-center ml-0.5"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span>
+        </div>
+
+        <div class="px-3 py-1.5 border-t dark:border-zinc-800 flex gap-2 text-lg overflow-x-auto no-scrollbar">
+          <button type="button" onclick="addEmoji('❤️')">❤️</button>
+          <button type="button" onclick="addEmoji('😂')">😂</button>
+          <button type="button" onclick="addEmoji('😍')">😍</button>
+          <button type="button" onclick="addEmoji('🔥')">🔥</button>
+          <button type="button" onclick="addEmoji('👍')">👍</button>
+          <button type="button" onclick="addEmoji('😭')">😭</button>
+          <button type="button" onclick="addEmoji('🎉')">🎉</button>
+        </div>
+
+        <!-- THANH GHI ÂM VOICE -->
+        <div id="voiceRecordingBar" class="hidden px-3 py-2 border-t dark:border-zinc-800 bg-red-50 dark:bg-red-950/30 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2 text-red-500 font-semibold">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+            <span>Đang ghi âm... <span id="voiceTimerText">00:00</span></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="cancelVoiceRecording()" class="px-2.5 py-1 rounded bg-gray-200 dark:bg-zinc-800 text-gray-600 dark:text-gray-300 font-semibold">Hủy</button>
+            <button type="button" onclick="stopAndSendVoice()" class="px-3 py-1 rounded bg-blue-500 text-white font-semibold">Gửi thoại</button>
+          </div>
+        </div>
+
+        <form id="chatInputForm" onsubmit="sendMessage(event)" class="p-2 border-t dark:border-zinc-800 flex items-center gap-1.5">
+          <label class="cursor-pointer text-gray-500 hover:text-blue-500 px-2 text-lg" title="Gửi ảnh">
+            <i class="fa-regular fa-image"></i>
+            <input id="chatImageInput" type="file" accept="image/*" class="hidden" onchange="sendChatImage(event)" />
+          </label>
+          <button type="button" id="voiceRecordBtn" onclick="startVoiceRecording()" class="text-gray-500 hover:text-red-500 px-2 text-lg" title="Gửi tin nhắn thoại">
+            <i class="fa-solid fa-microphone"></i>
+          </button>
+          <input id="chatInput" type="text" oninput="emitTypingEvent()" placeholder="Nhắn tin..." class="flex-1 bg-gray-100 dark:bg-zinc-800 rounded-full px-4 py-2 text-sm focus:outline-none" />
+          <button type="submit" class="text-blue-500 font-semibold px-3 text-sm">Gửi</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TẠO NHÓM CHAT -->
+  <div id="createGroupModal" class="hidden fixed inset-0 bg-black/60 z-[65] flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('createGroupModal')">
+    <div class="bg-white dark:bg-zinc-900 rounded-xl max-w-sm w-full p-5 space-y-4 max-h-[85vh] flex flex-col animate-modal">
+      <div class="flex justify-between items-center border-b dark:border-zinc-800 pb-3">
+        <h3 class="font-bold text-sm"><i class="fa-solid fa-users mr-2 text-blue-500"></i>Tạo nhóm chat mới</h3>
+        <button onclick="closeModal('createGroupModal')" class="text-xl text-gray-400">&times;</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-500 mb-1">Tên nhóm</label>
+        <input id="newGroupNameInput" type="text" placeholder="Ví dụ: Hội bạn thân..." class="w-full border dark:border-zinc-700 bg-transparent rounded-lg px-3 py-2 text-sm focus:outline-none" />
+      </div>
+      <div class="flex-1 flex flex-col min-h-0">
+        <label class="block text-xs font-semibold text-gray-500 mb-1">Chọn thành viên muốn thêm</label>
+        <input id="groupMemberSearch" type="text" placeholder="Tìm tên thành viên..." oninput="renderCreateGroupUsers()" class="w-full border dark:border-zinc-700 bg-transparent rounded-lg px-3 py-1.5 text-xs mb-2 focus:outline-none" />
+        <div id="createGroupUsersList" class="flex-1 max-h-56 overflow-y-auto divide-y dark:divide-zinc-800 border dark:border-zinc-800 rounded-lg"></div>
+      </div>
+      <button onclick="submitCreateGroup()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-lg text-sm">Tạo nhóm ngay</button>
+    </div>
+  </div>
+
+  <!-- MODAL QUẢN LÝ THÀNH VIÊN NHÓM -->
+  <div id="groupMembersModal" class="hidden fixed inset-0 bg-black/60 z-[65] flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('groupMembersModal')">
+    <div class="bg-white dark:bg-zinc-900 rounded-xl max-w-sm w-full p-5 space-y-4 max-h-[85vh] flex flex-col animate-modal">
+      <div class="flex justify-between items-center border-b dark:border-zinc-800 pb-3">
+        <h3 id="groupMembersTitle" class="font-bold text-sm truncate">Thành viên nhóm</h3>
+        <button onclick="closeModal('groupMembersModal')" class="text-xl text-gray-400">&times;</button>
+      </div>
+      <div id="groupMembersBody" class="flex-1 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CHI TIẾT BÀI VIẾT -->
+  <div id="postDetailModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('postDetailModal')">
+    <div id="postDetailContent" class="max-w-lg w-full max-h-[90vh] overflow-y-auto animate-modal"></div>
+  </div>
+
+  <!-- MODAL CALL 1-1 & NHÓM -->
+  <div id="callModal" class="hidden fixed inset-0 bg-zinc-950/95 z-[80] flex flex-col items-center justify-between p-4 sm:p-6 text-white">
+    <div class="text-center mt-2 z-10">
+      <p id="callStatusText" class="text-xs uppercase tracking-widest text-blue-400 font-semibold mb-1">Đang kết nối...</p>
+      <h2 id="callPartnerName" class="text-xl sm:text-2xl font-bold">Người dùng</h2>
+      <p id="callTimer" class="hidden text-sm text-gray-300 mt-1 font-mono">00:00</p>
+    </div>
+
+    <div id="singleCallStage" class="relative flex-1 w-full max-w-2xl my-4 flex items-center justify-center overflow-hidden rounded-2xl bg-zinc-900 border border-zinc-800">
+      <div id="callPartnerAvatar" class="flex flex-col items-center justify-center"></div>
+      <video id="remoteVideo" autoplay playsinline class="w-0 h-0 opacity-0 absolute pointer-events-none"></video>
+      <video id="localVideo" autoplay playsinline muted class="hidden absolute bottom-3 right-3 w-28 sm:w-36 aspect-[3/4] object-cover rounded-xl border-2 border-white/30 shadow-xl bg-black z-10"></video>
+    </div>
+
+    <div id="groupCallStage" class="hidden flex-1 w-full max-w-4xl my-4 overflow-y-auto">
+      <div id="groupCallGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3 h-full content-center"></div>
+    </div>
+
+    <div class="z-10 mb-3">
+      <div id="callIncomingBtns" class="hidden flex items-center gap-8">
+        <button onclick="rejectCall()" class="w-16 h-16 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center text-2xl shadow-lg transition"><i class="fa-solid fa-phone-slash"></i></button>
+        <button onclick="acceptCall()" class="w-16 h-16 rounded-full bg-green-500 hover:bg-green-600 flex items-center justify-center text-2xl shadow-lg animate-bounce transition"><i class="fa-solid fa-phone"></i></button>
+      </div>
+      <div id="callActiveBtns" class="hidden flex items-center gap-5">
+        <button id="btnToggleMic" onclick="toggleMic()" class="w-12 h-12 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-lg transition"><i class="fa-solid fa-microphone"></i></button>
+        <button id="btnToggleCam" onclick="toggleCam()" class="hidden w-12 h-12 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-lg transition"><i class="fa-solid fa-video"></i></button>
+        <button onclick="endCall(true)" class="w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center text-xl shadow-lg transition"><i class="fa-solid fa-phone-slash"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://dcgsldgjxnguqcqbjfnq.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_gLwOGfxfwOrDiIECMN_Hsw_4NjBVfbw';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const PAGE_SIZE = 10;
+
+    let currentUser = null;
+    let allPosts = [];
+    let currentOffset = 0;
+    let hasMorePosts = true;
+    let allStories = [];
+    let currentStoryIdx = 0;
+    let profilesMap = {};
+    let followsList = [];
+    let myGroups = [];
+    let selectedGroupMemberIds = new Set();
+    let onlineUserIds = new Set();
+    let presenceChannel = null;
+    let isRegisterMode = false;
+    let uploadMode = 'post';
+    let selectedBgStyle = '';
+    let currentTab = 'home';
+    let feedFilter = 'all';
+    let activeHashtag = '';
+    let profileSubTab = 'posts';
+    let viewingProfileId = null;
+    let activeChatUserId = null;
+    let adminActiveTab = 'verify';
+    let storyTimer = null;
+    let carouselState = {};
+
+    // Typing & Voice globals
+    let typingHideTimer = null;
+    let lastTypingSent = 0;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let voiceTimerInterval = null;
+    let voiceSeconds = 0;
+    let voiceCanceled = false;
+
+    // Đăng ký Service Worker cho PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    function isAdmin() { return Boolean(currentUser && profilesMap[currentUser.id]?.is_admin); }
+
+    function getBadgeHtml(userId) {
+      const prof = profilesMap[userId];
+      if (!prof) return '';
+      let html = '';
+
+      if (prof.is_verified) {
+        html += `<span class="inline-flex items-center justify-center flex-shrink-0" title="Đã xác minh"><svg viewBox="0 0 100 100" class="w-4 h-4" aria-label="Đã xác minh"><path fill="#0084FF" d="M50 4 C55.2 4 59.93 12.44 64.73 14.43 C69.53 16.42 78.85 13.79 82.53 17.47 C86.21 21.15 83.58 30.47 85.57 35.27 C87.56 40.07 96 44.8 96 50 C96 55.2 87.56 59.93 85.57 64.73 C83.58 69.53 86.21 78.85 82.53 82.53 C78.85 86.21 69.53 83.58 64.73 85.57 C59.93 87.56 55.2 96 50 96 C44.8 96 40.07 87.56 35.27 85.57 C30.47 83.58 21.15 86.21 17.47 82.53 C13.79 78.85 16.42 69.53 14.43 64.73 C12.44 59.93 4 55.2 4 50 C4 44.8 12.44 40.07 14.43 35.27 C16.42 30.47 13.79 21.15 17.47 17.47 C21.15 13.79 30.47 16.42 35.27 14.43 C40.07 12.44 44.8 4 50 4 Z"/><path fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M33 52 L44 63 L67 39"/></svg></span>`;
+      }
+
+      if (prof.role_badge === 'admin') {
+        html += `<span class="inline-flex items-center gap-0.5 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-black text-[8px] leading-none font-bold px-1 py-[2px] rounded-[3px] tracking-tight flex-shrink-0"><i class="fa-solid fa-shield-halved text-[8px]"></i>ADMIN</span>`;
+      } else if (prof.role_badge === 'dev') {
+        html += `<span class="inline-flex items-center gap-0.5 bg-indigo-600 text-white text-[8px] leading-none font-bold px-1 py-[2px] rounded-[3px] tracking-tight flex-shrink-0"><i class="fa-solid fa-screwdriver-wrench text-[8px]"></i>DEVELOPER</span>`;
+      }
+
+      return html ? `<span class="inline-flex items-center gap-1 align-middle flex-shrink-0">${html}</span>` : '';
+    }
+
+    function compressImage(file, maxWidth = 1080, quality = 0.82) {
+      return new Promise(resolve => {
+        if (!file.type.startsWith('image/') || file.type === 'image/gif' || file.size < 180 * 1024) return resolve(file);
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let w = img.width, h = img.height;
+          if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          canvas.toBlob(blob => {
+            if (!blob || blob.size >= file.size) return resolve(file);
+            resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }));
+          }, 'image/jpeg', quality);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      });
+    }
+
+    // Tự động dừng các video khác khi có 1 video được phát
+    function handleVideoPlay(playingVideo) {
+      document.querySelectorAll('video').forEach(v => {
+        if (v !== playingVideo && !v.paused && v.id !== 'localVideo' && v.id !== 'remoteVideo' && v.id !== 'groupLocalVideo' && !v.id.startsWith('group-video-')) {
+          v.pause();
+        }
+      });
+    }
+
+    try {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        updateThemeIcons(true);
+      }
+    } catch(e) {}
+
+    function updateThemeIcons(isDark) {
+      const el = document.getElementById('themeIcon');
+      if (el) el.className = (isDark ? 'fa-solid fa-sun text-yellow-400' : 'fa-regular fa-moon') + ' text-xl w-6 text-center';
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      updateThemeIcons(isDark);
+      try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch(e) {}
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    async function initApp() {
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session?.user || null;
+      await syncMyProfile();
+      await refreshAllData();
+      setupPresence();
+
+      const sharedPostId = new URLSearchParams(window.location.search).get('post');
+      if (sharedPostId) openPostDetail(Number(sharedPostId));
+
+      sb.auth.onAuthStateChange(async (_event, session) => {
+        currentUser = session?.user || null;
+        await syncMyProfile();
+        await refreshAllData();
+        setupPresence();
+      });
+
+      // Realtime Chat & Thông báo
+      sb.channel('app-realtime-events')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, payload => {
+          const msg = payload.new || payload.old;
+          if (!document.getElementById('chatModal').classList.contains('hidden') && activeChatUserId && activeChatUserId !== 'COMMUNITY' && !activeChatUserId.startsWith('GROUP:')) {
+            loadChatMessages();
+          } else if (payload.eventType === 'INSERT' && currentUser && msg.receiver_id === currentUser.id) {
+            updateChatBadge();
+            const senderName = profilesMap[msg.sender_id]?.username || 'Ai đó';
+            showToast(`💬 ${senderName}: ${msg.content || 'Đã gửi tệp đính kèm'}`);
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'community_messages' }, () => {
+          if (activeChatUserId === 'COMMUNITY' && !document.getElementById('chatModal').classList.contains('hidden')) {
+            loadChatMessages();
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'group_messages' }, payload => {
+          const gid = payload.new?.group_id || payload.old?.group_id;
+          if (activeChatUserId === 'GROUP:' + gid && !document.getElementById('chatModal').classList.contains('hidden')) {
+            loadChatMessages();
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_groups' }, async () => {
+          await fetchMyGroups();
+          if (!document.getElementById('chatModal').classList.contains('hidden')) renderChatUsersList();
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'likes' }, payload => {
+          const row = payload.new;
+          if (!currentUser || row.user_id === currentUser.id) return;
+          const post = allPosts.find(p => p.id === row.post_id);
+          if (post) {
+            if (!post.likes.some(l => l.user_id === row.user_id)) post.likes.push(row);
+            updatePostFooterAcrossViews(post.id);
+            updateNotifBadge();
+          }
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, payload => {
+          const row = payload.new;
+          if (!currentUser || row.user_id === currentUser.id) return;
+          const post = allPosts.find(p => p.id === row.post_id);
+          if (post) {
+            if (!post.comments.some(c => c.id === row.id)) post.comments.push(row);
+            updatePostFooterAcrossViews(post.id);
+            updateNotifBadge();
+          }
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'follows' }, payload => {
+          const row = payload.new;
+          if (!currentUser || row.follower_id === currentUser.id) return;
+          followsList.push(row);
+          updateNotifBadge();
+        })
+        .subscribe();
+    }
+
+    function setupPresence() {
+      if (presenceChannel) sb.removeChannel(presenceChannel);
+      presenceChannel = sb.channel('online-users', { config: { presence: { key: currentUser?.id || 'guest_' + Math.random() } } });
+
+      presenceChannel.on('presence', { event: 'sync' }, () => {
+        const state = presenceChannel.presenceState();
+        onlineUserIds = new Set();
+        Object.values(state).forEach(arr => { arr.forEach(item => { if (item.user_id) onlineUserIds.add(item.user_id); }); });
+        renderRightSidebar();
+        if (!document.getElementById('chatModal').classList.contains('hidden')) renderChatUsersList();
+      }).subscribe(async status => {
+        if (status === 'SUBSCRIBED' && currentUser) await presenceChannel.track({ user_id: currentUser.id });
+      });
+
+      setupCallSignaling();
+    }
+
+    async function syncMyProfile() {
+      if (!currentUser) return;
+      const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+      if (!data) {
+        await sb.from('profiles').upsert({
+          id: currentUser.id,
+          username: currentUser.user_metadata?.username || currentUser.email.split('@')[0]
+        });
+      }
+    }
+
+    async function fetchMyGroups() {
+      if (!currentUser) { myGroups = []; return; }
+      const { data } = await sb.from('chat_groups').select('*').order('created_at', { ascending: false });
+      myGroups = (data || []).filter(g => Array.isArray(g.member_ids) && g.member_ids.includes(currentUser.id));
+    }
+
+    async function refreshAllData() {
+      const limitToFetch = Math.max(PAGE_SIZE, currentOffset || PAGE_SIZE);
+      const [postsRes, profilesRes, storiesRes, followsRes] = await Promise.all([
+        sb.from('posts').select('*, likes(user_id, created_at, reaction), comments(*), bookmarks(user_id)').order('created_at', { ascending: false }).range(0, limitToFetch - 1),
+        sb.from('profiles').select('*'),
+        sb.from('stories').select('*').gte('created_at', new Date(Date.now() - 86400000).toISOString()).order('created_at', { ascending: false }),
+        sb.from('follows').select('*'),
+        fetchMyGroups()
+      ]);
+
+      allPosts = postsRes.data || [];
+      currentOffset = allPosts.length;
+      hasMorePosts = allPosts.length >= limitToFetch;
+      allStories = storiesRes.data || [];
+      followsList = followsRes.data || [];
+      profilesMap = {};
+      (profilesRes.data || []).forEach(p => profilesMap[p.id] = p);
+
+      document.getElementById('desktopAdminBtn').classList.toggle('hidden', !isAdmin());
+      document.getElementById('mobileAdminBtn').classList.toggle('hidden', !isAdmin());
+
+      updateSidebarAuth();
+      renderStories();
+      renderRightSidebar();
+      renderActiveTab();
+      updateNotifBadge();
+      updateChatBadge();
+    }
+
+    function getMyNotifications() {
+      if (!currentUser) return [];
+      const notifs = [];
+      allPosts.filter(p => p.user_id === currentUser.id).forEach(p => {
+        (p.likes || []).forEach(l => { if (l.user_id !== currentUser.id) notifs.push({ time: l.created_at || p.created_at, userId: l.user_id, text: `đã thả ${l.reaction || '❤️'} bài viết của bạn`, postId: p.id }); });
+        (p.comments || []).forEach(c => { if (c.user_id !== currentUser.id) notifs.push({ time: c.created_at, userId: c.user_id, text: `đã bình luận: "${c.content}"`, postId: p.id }); });
+      });
+      followsList.forEach(f => { if (f.following_id === currentUser.id) notifs.push({ time: f.created_at, userId: f.follower_id, text: 'đã bắt đầu theo dõi bạn', postId: null }); });
+      return notifs.sort((a, b) => new Date(b.time) - new Date(a.time));
+    }
+
+    function updateNotifBadge() {
+      let count = 0;
+      if (currentUser) {
+        let lastSeen = '1970-01-01T00:00:00Z';
+        try { lastSeen = localStorage.getItem('lastSeenNotif_' + currentUser.id) || lastSeen; } catch(e) {}
+        count = getMyNotifications().filter(n => new Date(n.time) > new Date(lastSeen)).length;
+      }
+      ['notifBadgeDesktop', 'notifBadgeMobile'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = count > 9 ? '9+' : count;
+        el.classList.toggle('hidden', count === 0);
+      });
+    }
+
+    async function updateChatBadge() {
+      let count = 0;
+      if (currentUser) {
+        let lastSeen = '1970-01-01T00:00:00Z';
+        try { lastSeen = localStorage.getItem('lastSeenChat_' + currentUser.id) || lastSeen; } catch(e) {}
+        const res = await sb.from('messages').select('id', { count: 'exact', head: true })
+          .eq('receiver_id', currentUser.id).gt('created_at', lastSeen);
+        count = res.count || 0;
+      }
+      ['chatBadgeDesktop', 'chatBadgeMobile'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = count > 9 ? '9+' : count;
+        el.classList.toggle('hidden', count === 0);
+      });
+    }
+
+    async function loadMorePosts() {
+      const btn = document.getElementById('loadMoreBtn');
+      btn.textContent = 'Đang tải thêm...'; btn.disabled = true;
+      const { data, error } = await sb
+        .from('posts')
+        .select('*, likes(user_id, created_at, reaction), comments(*), bookmarks(user_id)')
+        .order('created_at', { ascending: false })
+        .range(currentOffset, currentOffset + PAGE_SIZE - 1);
+
+      if (!error && data) {
+        const existingIds = new Set(allPosts.map(p => p.id));
+        allPosts = [...allPosts, ...data.filter(p => !existingIds.has(p.id))];
+        currentOffset += data.length;
+        hasMorePosts = data.length === PAGE_SIZE;
+      }
+      btn.textContent = 'Xem thêm bài viết'; btn.disabled = false;
+      renderActiveTab();
+    }
+
+    function updateLoadMoreUI() {
+      const show = hasMorePosts && (currentTab === 'home' || currentTab === 'explore');
+      document.getElementById('loadMoreBox').classList.toggle('hidden', !show);
+    }
+
+    function renderActiveTab() {
+      if (currentTab === 'profile' && viewingProfileId) renderProfileView(viewingProfileId);
+      else if (currentTab === 'explore') renderExplore();
+      else if (currentTab === 'reels') renderReels();
+      else if (currentTab === 'tsbvh') {}
+      else renderFeed();
+      updateLoadMoreUI();
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // Sử dụng data-* attribute thay vì truyền chuỗi thẳng vào onclick để chống XSS/lỗi nháy đơn
+    function formatCaptionHtml(text) {
+      if (!text) return '';
+      let formatted = escapeHtml(text);
+      formatted = formatted.replace(/(^|\s)#([\p{L}\p{N}_]+)/gu, (m, s, tag) =>
+        `${s}<button type="button" data-tag="#${tag}" onclick="filterByHashtag(this.dataset.tag)" class="text-blue-500 hover:underline font-medium">#${tag}</button>`);
+      formatted = formatted.replace(/(^|\s)@([\p{L}\p{N}_.]+)/gu, (m, s, uname) =>
+        `${s}<button type="button" data-uname="${uname}" onclick="openProfileByUsername(this.dataset.uname)" class="text-blue-500 hover:underline font-medium">@${uname}</button>`);
+      return formatted;
+    }
+
+    function openProfileByUsername(username) {
+      const prof = Object.values(profilesMap).find(p => p.username.toLowerCase() === username.toLowerCase());
+      if (prof) openProfile(prof.id);
+      else showToast(`Không tìm thấy người dùng @${username}`);
+    }
+
+    function filterByHashtag(tag) {
+      closeModal('postDetailModal');
+      activeHashtag = tag;
+      document.getElementById('hashtagFilterText').textContent = tag;
+      document.getElementById('hashtagFilterPill').classList.remove('hidden');
+      showHome();
+    }
+
+    function clearHashtagFilter() {
+      activeHashtag = '';
+      document.getElementById('hashtagFilterPill').classList.add('hidden');
+      renderFeed();
+    }
+
+    function getAvatarHtml(userId, username, sizeClass = 'w-8 h-8 text-xs', showOnline = false) {
+      const prof = profilesMap[userId];
+      const name = escapeHtml(prof?.username || username || 'U');
+      const inner = prof?.avatar_url
+        ? `<img src="${escapeHtml(prof.avatar_url)}" class="${sizeClass} rounded-full object-cover bg-gray-200 flex-shrink-0" />`
+        : `<div class="${sizeClass} rounded-full bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600 text-white flex items-center justify-center font-bold uppercase flex-shrink-0">${name[0]}</div>`;
+
+      if (showOnline && onlineUserIds.has(userId)) {
+        return `<div class="relative flex-shrink-0">${inner}<span title="Đang online" class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full ring-2 ring-white dark:ring-black"></span></div>`;
+      }
+      return inner;
+    }
+
+    function updateSidebarAuth() {
+      const btnArea = document.getElementById('sidebarAuthBtn');
+      if (currentUser) {
+        btnArea.innerHTML = `<button onclick="sb.auth.signOut()" class="w-full flex items-center gap-4 px-3 py-2.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 text-red-500 text-sm transition"><i class="fa-solid fa-right-from-bracket text-xl w-6 text-center"></i><span>Đăng xuất</span></button>`;
+      } else {
+        btnArea.innerHTML = `<button onclick="openModal('authModal')" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 rounded-lg text-sm mt-2">Đăng nhập / Đăng ký</button>`;
+      }
+    }
+
+    function renderRightSidebar() {
+      const myBox = document.getElementById('myMiniProfile');
+      if (currentUser) {
+        const prof = profilesMap[currentUser.id];
+        const name = escapeHtml(prof?.username || currentUser.email.split('@')[0]);
+        myBox.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="openProfile('${currentUser.id}')" class="flex items-center gap-3 text-left min-w-0 flex-1">
+              ${getAvatarHtml(currentUser.id, name, 'w-11 h-11 text-sm', true)}
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold text-sm flex items-center gap-1 min-w-0"><span class="truncate">${name}</span>${getBadgeHtml(currentUser.id)}</p>
+                <p class="text-xs text-gray-500 truncate">${escapeHtml(prof?.full_name || 'Thành viên')}</p>
+              </div>
+            </button>
+            <button onclick="openProfile('${currentUser.id}')" class="text-xs text-blue-500 font-semibold flex-shrink-0">Xem</button>
+          </div>`;
+      } else {
+        myBox.innerHTML = `<div class="bg-white dark:bg-zinc-950 border dark:border-zinc-800 rounded-xl p-4 text-center"><p class="text-sm font-semibold mb-2">Tham gia InstaClone</p><button onclick="openModal('authModal')" class="w-full bg-blue-500 text-white text-xs font-semibold py-2 rounded-lg">Đăng nhập ngay</button></div>`;
+      }
+
+      const others = Object.values(profilesMap)
+        .filter(p => !currentUser || p.id !== currentUser.id)
+        .sort((a, b) => (onlineUserIds.has(b.id) ? 1 : 0) - (onlineUserIds.has(a.id) ? 1 : 0))
+        .slice(0, 6);
+
+      const listEl = document.getElementById('suggestedUsersList');
+      if (others.length === 0) { listEl.innerHTML = `<p class="text-xs text-gray-400">Chưa có người dùng nào khác.</p>`; return; }
+
+      listEl.innerHTML = others.map(u => {
+        const isFollowing = currentUser && followsList.some(f => f.follower_id === currentUser.id && f.following_id === u.id);
+        const isOnline = onlineUserIds.has(u.id);
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="openProfile('${u.id}')" class="flex items-center gap-3 text-left min-w-0 flex-1">
+              ${getAvatarHtml(u.id, u.username, 'w-9 h-9 text-xs', true)}
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold text-xs flex items-center gap-1 min-w-0"><span class="truncate">${escapeHtml(u.username)}</span>${getBadgeHtml(u.id)}</p>
+                <p class="text-[11px] ${isOnline ? 'text-green-500 font-medium' : 'text-gray-400'} truncate">${isOnline ? 'Đang hoạt động' : escapeHtml(u.full_name || 'Gợi ý cho bạn')}</p>
+              </div>
+            </button>
+            <button onclick="toggleFollow('${u.id}')" class="text-xs font-semibold flex-shrink-0 ${isFollowing ? 'text-gray-500' : 'text-blue-500 hover:text-blue-700'}">${isFollowing ? 'Đang theo dõi' : 'Theo dõi'}</button>
+          </div>`;
+      }).join('');
+    }
+
+    function hideAllMainSections() {
+      ['storiesBar', 'feedFilterBar', 'feedContainer', 'exploreSection', 'reelsSection', 'profileSection', 'tsbvhSection'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    function updateNavHighlight(tab) {
+      ['home', 'explore', 'reels', 'profile'].forEach(t => {
+        const el = document.getElementById('navBtn-' + t);
+        if (el) el.classList.toggle('font-semibold', t === tab);
+      });
+    }
+
+    function showHome() {
+      currentTab = 'home'; viewingProfileId = null;
+      updateNavHighlight('home');
+      hideAllMainSections();
+      document.getElementById('storiesBar').classList.remove('hidden');
+      document.getElementById('feedFilterBar').classList.remove('hidden');
+      document.getElementById('feedContainer').classList.remove('hidden');
+      renderFeed(); updateLoadMoreUI();
+    }
+
+    function setFeedFilter(f) {
+      if (f === 'following' && !currentUser) return openModal('authModal');
+      feedFilter = f;
+      document.getElementById('filterAllBtn').className = f === 'all'
+        ? 'px-4 py-1.5 rounded-full text-xs font-semibold bg-gray-900 text-white dark:bg-white dark:text-black transition'
+        : 'px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-zinc-900 border dark:border-zinc-800 text-gray-600 dark:text-gray-300 transition';
+      document.getElementById('filterFollowingBtn').className = f === 'following'
+        ? 'px-4 py-1.5 rounded-full text-xs font-semibold bg-gray-900 text-white dark:bg-white dark:text-black transition'
+        : 'px-4 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-zinc-900 border dark:border-zinc-800 text-gray-600 dark:text-gray-300 transition';
+      renderFeed();
+    }
+
+    function showExplore() {
+      currentTab = 'explore'; viewingProfileId = null;
+      updateNavHighlight('explore');
+      hideAllMainSections();
+      document.getElementById('exploreSection').classList.remove('hidden');
+      renderExplore(); updateLoadMoreUI();
+    }
+
+    function showReels() {
+      currentTab = 'reels'; viewingProfileId = null;
+      updateNavHighlight('reels');
+      hideAllMainSections();
+      document.getElementById('reelsSection').classList.remove('hidden');
+      renderReels(); updateLoadMoreUI();
+    }
+
+    function showTsbvhCollab() {
+      currentTab = 'tsbvh'; viewingProfileId = null;
+      updateNavHighlight('tsbvh');
+      hideAllMainSections();
+      document.getElementById('tsbvhSection').classList.remove('hidden');
+      updateLoadMoreUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openMyProfile() {
+      if (!currentUser) return openModal('authModal');
+      openProfile(currentUser.id);
+    }
+
+    function openProfile(userId) {
+      closeModal('postDetailModal'); closeModal('notificationsModal'); closeModal('likesModal'); closeModal('followsModal');
+      currentTab = 'profile'; viewingProfileId = userId; profileSubTab = 'posts';
+      updateNavHighlight(currentUser && userId === currentUser.id ? 'profile' : '');
+      hideAllMainSections();
+      document.getElementById('profileSection').classList.remove('hidden');
+      renderProfileView(userId); updateLoadMoreUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchProfileTab(tab) { profileSubTab = tab; renderProfileView(viewingProfileId); }
+
+    function getPostMediaItems(post) {
+      if (Array.isArray(post.media_urls) && post.media_urls.length > 0) return post.media_urls;
+      if (post.image_url) return [{ url: post.image_url, type: post.media_type || 'image' }];
+      return [];
+    }
+
+    function renderGridItem(p) {
+      const items = getPostMediaItems(p);
+      let thumbHtml = '';
+      if (items.length === 0) {
+        thumbHtml = `<div class="${p.bg_style || 'bg-gray-100 dark:bg-zinc-800'} w-full h-full p-3 flex items-center justify-center text-center text-xs font-semibold line-clamp-4">${escapeHtml(p.caption)}</div>`;
+      } else {
+        const first = items[0];
+        thumbHtml = first.type === 'video'
+          ? `<video src="${escapeHtml(first.url)}#t=0.1" class="w-full h-full object-cover" muted></video><i class="fa-solid fa-clapperboard absolute top-2 right-2 text-white text-sm drop-shadow"></i>`
+          : `<img src="${escapeHtml(first.url)}" loading="lazy" class="w-full h-full object-cover" />`;
+        if (items.length > 1) thumbHtml += `<i class="fa-solid fa-clone absolute top-2 right-2 text-white text-sm drop-shadow"></i>`;
+      }
+      return `
+        <div onclick="openPostDetail(${p.id})" class="aspect-square bg-gray-200 dark:bg-zinc-900 cursor-pointer relative group overflow-hidden rounded-sm">
+          ${thumbHtml}
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-4 text-white font-bold text-sm transition">
+            <span><i class="fa-solid fa-heart mr-1"></i>${p.likes.length}</span>
+            <span><i class="fa-solid fa-comment mr-1"></i>${p.comments.length}</span>
+          </div>
+        </div>`;
+    }
+
+    function renderExplore() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const usersBox = document.getElementById('exploreUsersResult');
+
+      // Tìm kiếm người dùng trực tiếp trong tab Khám phá
+      if (q) {
+        const cleanQ = q.replace(/^@/, '');
+        const matchedUsers = Object.values(profilesMap).filter(u =>
+          u.username.toLowerCase().includes(cleanQ) || (u.full_name || '').toLowerCase().includes(cleanQ)
+        ).slice(0, 6);
+
+        if (matchedUsers.length > 0) {
+          usersBox.classList.remove('hidden');
+          usersBox.innerHTML = `<p class="text-[11px] font-bold uppercase text-gray-400 mb-2">Tài khoản</p><div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">` +
+            matchedUsers.map(u => `
+              <button onclick="openProfile('${u.id}')" class="flex flex-col items-center gap-1 min-w-[74px] max-w-[84px] p-1.5 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-900 transition">
+                ${getAvatarHtml(u.id, u.username, 'w-12 h-12 text-sm', true)}
+                <span class="text-xs font-semibold truncate w-full text-center">${escapeHtml(u.username)}</span>
+              </button>`).join('') + `</div>`;
+        } else {
+          usersBox.classList.add('hidden');
+        }
+      } else {
+        usersBox.classList.add('hidden');
+      }
+
+      const filtered = allPosts.filter(p => !q || (profilesMap[p.user_id]?.username || p.username).toLowerCase().includes(q.replace(/^@/, '')) || (p.caption || '').toLowerCase().includes(q));
+      const grid = document.getElementById('exploreGrid');
+      grid.innerHTML = filtered.length === 0
+        ? `<div class="col-span-3 text-center py-12 text-gray-400 text-sm">Không tìm thấy bài viết nào.</div>`
+        : filtered.map(renderGridItem).join('');
+    }
+
+    function renderReels() {
+      const container = document.getElementById('reelsSection');
+      const videos = allPosts.filter(p => getPostMediaItems(p).some(m => m.type === 'video'));
+      if (videos.length === 0) {
+        container.innerHTML = `<div class="bg-white dark:bg-zinc-950 border dark:border-zinc-800 rounded-xl p-10 text-center text-gray-500"><i class="fa-solid fa-clapperboard text-4xl mb-3 text-gray-300"></i><p class="font-medium">Chưa có Video Reels nào!</p></div>`;
+        return;
+      }
+      container.innerHTML = videos.map(v => buildPostCardHtml(v, 'reels')).join('');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function toggleAuthMode() {
+      isRegisterMode = !isRegisterMode;
+      const emailEl = document.getElementById('emailInput');
+      document.getElementById('usernameInput').classList.toggle('hidden', !isRegisterMode);
+      document.getElementById('usernameInput').required = isRegisterMode;
+      emailEl.required = !isRegisterMode;
+      emailEl.placeholder = isRegisterMode ? 'Email (Không bắt buộc - để lấy lại MK)' : 'Tên đăng nhập hoặc Email';
+      document.getElementById('authSubmitBtn').textContent = isRegisterMode ? 'Đăng ký' : 'Đăng nhập';
+      document.getElementById('forgotPassBtn').classList.toggle('hidden', isRegisterMode);
+      document.getElementById('authSwitchText').textContent = isRegisterMode ? 'Đã có tài khoản?' : 'Chưa có tài khoản?';
+      document.getElementById('authSwitchBtn').textContent = isRegisterMode ? 'Đăng nhập' : 'Đăng ký';
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const rawEmail = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const username = document.getElementById('usernameInput').value.trim();
+      const errEl = document.getElementById('authError');
+      errEl.classList.add('hidden');
+
+      let authEmail = rawEmail;
+      if (isRegisterMode) {
+        if (!rawEmail) {
+          const cleanUser = username.toLowerCase().replace(/[^a-z0-9._-]/g, '');
+          if (cleanUser.length < 2) {
+            errEl.textContent = 'Nếu không nhập Email, tên người dùng phải viết liền không dấu (a-z, 0-9)!';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          authEmail = `${cleanUser}@instaclone.app`;
+        }
+      } else {
+        if (!rawEmail.includes('@')) {
+          authEmail = `${rawEmail.toLowerCase().replace(/[^a-z0-9._-]/g, '')}@instaclone.app`;
+        }
+      }
+
+      const res = isRegisterMode
+        ? await sb.auth.signUp({ email: authEmail, password, options: { data: { username: username || rawEmail.split('@')[0] } } })
+        : await sb.auth.signInWithPassword({ email: authEmail, password });
+
+      if (res.error) { errEl.textContent = res.error.message; errEl.classList.remove('hidden'); }
+      else {
+        closeModal('authModal');
+        showToast(isRegisterMode ? 'Tạo tài khoản thành công!' : 'Đăng nhập thành công!');
+      }
+    }
+
+    async function handleForgotPassword() {
+      const email = document.getElementById('emailInput').value.trim() || prompt('Nhập Email tài khoản của bạn để nhận link đặt lại mật khẩu:');
+      if (!email || !email.trim()) return;
+      const { error } = await sb.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (error) return alert('Lỗi: ' + error.message);
+      showToast('Đã gửi email khôi phục mật khẩu! Hãy kiểm tra hộp thư.');
+    }
+
+    async function openSettingsModal() {
+      const loggedIn = Boolean(currentUser);
+      document.getElementById('settingsLoggedOutBox').classList.toggle('hidden', loggedIn);
+      document.getElementById('settingsLoggedInBox').classList.toggle('hidden', !loggedIn);
+      document.getElementById('settingsLogoutBtn').classList.toggle('hidden', !loggedIn);
+
+      if (loggedIn) {
+        document.getElementById('settingsEmailText').textContent = currentUser.email;
+        document.getElementById('settingsUsernameInput').value = profilesMap[currentUser.id]?.username || '';
+        document.getElementById('settingsPasswordInput').value = '';
+        await renderVerifyRequestBox();
+      }
+      openModal('settingsModal');
+    }
+
+    async function renderVerifyRequestBox() {
+      const box = document.getElementById('verifyRequestBox');
+      const prof = profilesMap[currentUser.id];
+      if (prof?.is_verified) {
+        box.innerHTML = `<div class="bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 p-3 rounded-lg text-xs font-medium flex items-center gap-2">${getBadgeHtml(currentUser.id)} Tài khoản của bạn đã được cấp Tick xanh!</div>`;
+        return;
+      }
+
+      const { data: req } = await sb.from('verification_requests').select('*').eq('user_id', currentUser.id).maybeSingle();
+      if (req && req.status === 'pending') {
+        box.innerHTML = `<div class="bg-yellow-50 dark:bg-yellow-950/30 text-yellow-700 dark:text-yellow-400 p-3 rounded-lg text-xs">⏳ Đơn đăng ký Tick xanh của bạn đang chờ Admin duyệt!</div>`;
+      } else if (req && req.status === 'rejected') {
+        box.innerHTML = `<p class="text-xs text-red-500 mb-2">Đơn trước đã bị từ chối. Bạn có thể gửi lại:</p><div class="flex gap-2"><input id="verifyReasonInput" type="text" placeholder="Lý do xin Tick xanh..." class="flex-1 border dark:border-zinc-700 bg-transparent rounded-lg px-3 py-1.5 text-xs" /><button onclick="submitVerifyRequest()" class="bg-blue-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Gửi lại</button></div>`;
+      } else {
+        box.innerHTML = `<div class="flex gap-2"><input id="verifyReasonInput" type="text" placeholder="Nhập lý do xin Tick xanh..." class="flex-1 border dark:border-zinc-700 bg-transparent rounded-lg px-3 py-2 text-xs" /><button onclick="submitVerifyRequest()" class="bg-[#0084FF] hover:bg-blue-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">Đăng ký</button></div>`;
+      }
+    }
+
+    async function submitVerifyRequest() {
+      const reason = document.getElementById('verifyReasonInput')?.value.trim() || 'Xin cấp Tick xanh chính chủ';
+      const username = profilesMap[currentUser.id]?.username || currentUser.email.split('@')[0];
+      await sb.from('verification_requests').upsert({ user_id: currentUser.id, username, reason, status: 'pending' }, { onConflict: 'user_id' });
+      showToast('Đã gửi đơn xin Tick xanh tới Admin!');
+      await renderVerifyRequestBox();
+    }
+
+    async function changeUsername() {
+      if (!currentUser) return;
+      const newName = document.getElementById('settingsUsernameInput').value.trim();
+      if (newName.length < 2) return alert('Tên người dùng phải ít nhất 2 ký tự!');
+      const { error } = await sb.from('profiles').update({ username: newName }).eq('id', currentUser.id);
+      if (error) return alert('Lỗi: ' + error.message);
+      await sb.from('posts').update({ username: newName }).eq('user_id', currentUser.id);
+      showToast('Đã đổi tên người dùng thành công!');
+      await refreshAllData();
+    }
+
+    async function changePassword() {
+      if (!currentUser) return;
+      const newPass = document.getElementById('settingsPasswordInput').value;
+      if (newPass.length < 6) return alert('Mật khẩu phải tối thiểu 6 ký tự!');
+      const { error } = await sb.auth.updateUser({ password: newPass });
+      if (error) return alert('Lỗi: ' + error.message);
+      document.getElementById('settingsPasswordInput').value = '';
+      showToast('Đã đổi mật khẩu thành công!');
+    }
+
+    function openAdminPanel() {
+      if (!isAdmin()) return;
+      switchAdminTab(adminActiveTab);
+      openModal('adminPanelModal');
+    }
+
+    async function switchAdminTab(tab) {
+      adminActiveTab = tab;
+      ['verify', 'badges', 'reports'].forEach(t => {
+        const btn = document.getElementById(`adminTab${t[0].toUpperCase() + t.slice(1)}`);
+        btn.className = t === tab ? 'flex-1 py-2.5 border-b-2 border-blue-500 text-blue-500' : 'flex-1 py-2.5 border-b-2 border-transparent text-gray-400';
+      });
+
+      const body = document.getElementById('adminPanelBody');
+      body.innerHTML = `<p class="p-6 text-center text-xs text-gray-400">Đang tải...</p>`;
+
+      if (tab === 'verify') {
+        const { data } = await sb.from('verification_requests').select('*').eq('status', 'pending').order('created_at', { ascending: false });
+        if (!data || data.length === 0) {
+          body.innerHTML = `<p class="p-8 text-center text-sm text-gray-400">Không có đơn xin Tick xanh nào đang chờ.</p>`;
+          return;
+        }
+        body.innerHTML = data.map(r => `
+          <div class="p-4 flex items-center justify-between gap-3">
+            <div class="text-sm min-w-0">
+              <p class="font-semibold truncate">${escapeHtml(profilesMap[r.user_id]?.username || r.username)}</p>
+              <p class="text-xs text-gray-500 mt-0.5">Lý do: ${escapeHtml(r.reason)}</p>
+            </div>
+            <div class="flex gap-2 flex-shrink-0">
+              <button onclick="handleVerifyDecision('${r.user_id}', 'approved')" class="bg-[#0084FF] text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Duyệt Tick</button>
+              <button onclick="handleVerifyDecision('${r.user_id}', 'rejected')" class="bg-gray-200 dark:bg-zinc-800 text-xs px-3 py-1.5 rounded-lg">Từ chối</button>
+            </div>
+          </div>`).join('');
+      } else if (tab === 'badges') {
+        const users = Object.values(profilesMap);
+        body.innerHTML = users.map(u => `
+          <div class="p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              ${getAvatarHtml(u.id, u.username, 'w-8 h-8 text-xs')}
+              <span class="text-sm font-semibold flex items-center gap-1 min-w-0"><span class="truncate">${escapeHtml(u.username)}</span>${getBadgeHtml(u.id)}</span>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <label class="flex items-center gap-1 text-xs cursor-pointer">
+                <input type="checkbox" ${u.is_verified ? 'checked' : ''} onchange="adminUpdateBadge('${u.id}', this.checked, undefined)" />
+                <span>Tick xanh</span>
+              </label>
+              <select onchange="adminUpdateBadge('${u.id}', undefined, this.value)" class="border dark:border-zinc-700 bg-white dark:bg-zinc-800 rounded px-2 py-1 text-xs">
+                <option value="" ${!u.role_badge ? 'selected' : ''}>Không khung</option>
+                <option value="admin" ${u.role_badge === 'admin' ? 'selected' : ''}>🛡️ ADMIN</option>
+                <option value="dev" ${u.role_badge === 'dev' ? 'selected' : ''}>🛠️ DEVELOPER</option>
+              </select>
+            </div>
+          </div>`).join('');
+      } else {
+        const { data } = await sb.from('reports').select('*').order('created_at', { ascending: false });
+        if (!data || data.length === 0) {
+          body.innerHTML = `<p class="p-8 text-center text-sm text-gray-400">Không có báo cáo vi phạm nào.</p>`;
+          return;
+        }
+        body.innerHTML = data.map(r => {
+          const reporterName = escapeHtml(profilesMap[r.reporter_id]?.username || 'Ai đó');
+          return `
+            <div class="p-4 flex items-center justify-between gap-3">
+              <div class="text-sm"><p><span class="font-semibold">${reporterName}</span> báo cáo bài #${r.post_id}</p><p class="text-red-500 text-xs mt-0.5">Lý do: ${escapeHtml(r.reason)}</p></div>
+              <div class="flex gap-2">
+                <button onclick="closeModal('adminPanelModal'); openPostDetail(${r.post_id})" class="text-xs bg-gray-100 dark:bg-zinc-800 px-2.5 py-1.5 rounded">Xem</button>
+                <button onclick="deletePost(${r.post_id})" class="text-xs bg-red-500 text-white px-2.5 py-1.5 rounded">Xóa bài</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    async function handleVerifyDecision(userId, decision) {
+      await sb.from('verification_requests').update({ status: decision }).eq('user_id', userId);
+      if (decision === 'approved') {
+        await sb.from('profiles').update({ is_verified: true }).eq('id', userId);
+        showToast('Đã cấp Tick xanh thành công!');
+      } else {
+        showToast('Đã từ chối đơn!');
+      }
+      await refreshAllData();
+      switchAdminTab('verify');
+    }
+
+    async function adminUpdateBadge(userId, isVerified, roleBadge) {
+      const updates = {};
+      if (isVerified !== undefined) updates.is_verified = isVerified;
+      if (roleBadge !== undefined) updates.role_badge = roleBadge;
+      await sb.from('profiles').update(updates).eq('id', userId);
+      showToast('Đã cập nhật huy hiệu!');
+      await refreshAllData();
+      switchAdminTab('badges');
+    }
+
+    function renderStories() {
+      const bar = document.getElementById('storiesBar');
+      let html = `<button onclick="openPostModal('story')" class="flex flex-col items-center gap-1 flex-shrink-0"><div class="w-14 h-14 rounded-full border-2 border-dashed border-blue-500 flex items-center justify-center text-blue-500 text-xl"><i class="fa-solid fa-plus"></i></div><span class="text-[11px] text-gray-500">Tin của bạn</span></button>`;
+      html += allStories.map((s, idx) => `<button onclick="openStoryAt(${idx})" class="flex flex-col items-center gap-1 flex-shrink-0 w-16"><div class="p-[2px] rounded-full story-ring"><div class="p-[2px] bg-white dark:bg-black rounded-full">${getAvatarHtml(s.user_id, s.username, 'w-12 h-12 text-base')}</div></div><span class="text-[11px] truncate w-full text-center">${escapeHtml(profilesMap[s.user_id]?.username || s.username)}</span></button>`).join('');
+      bar.innerHTML = html;
+    }
+
+    function openStoryAt(idx) {
+      if (idx < 0 || idx >= allStories.length) return closeStoryViewer();
+      currentStoryIdx = idx;
+      const s = allStories[idx];
+      const name = escapeHtml(profilesMap[s.user_id]?.username || s.username);
+
+      document.getElementById('storyViewerAvatar').innerHTML = getAvatarHtml(s.user_id, name, 'w-8 h-8 text-xs');
+      document.getElementById('storyViewerUser').innerHTML = `${name} ${getBadgeHtml(s.user_id)}`;
+      document.getElementById('storyViewerTime').textContent = new Date(s.created_at).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+      document.getElementById('storyViewerImg').src = s.image_url;
+
+      const canDel = currentUser && (s.user_id === currentUser.id || isAdmin());
+      document.getElementById('storyDeleteBtn').classList.toggle('hidden', !canDel);
+      document.getElementById('storyReplyForm').classList.toggle('hidden', !currentUser || s.user_id === currentUser.id);
+
+      document.getElementById('storyBarsContainer').innerHTML = allStories.map((_, i) => `<div class="flex-1 bg-white/30 h-0.5 rounded overflow-hidden"><div id="story-bar-${i}" class="bg-white h-full ${i < idx ? 'w-full' : 'w-0'}"></div></div>`).join('');
+
+      openModal('storyViewerModal');
+      setTimeout(() => {
+        const activeBar = document.getElementById(`story-bar-${idx}`);
+        if (activeBar) { activeBar.style.transition = 'width 5s linear'; activeBar.style.width = '100%'; }
+      }, 50);
+
+      clearTimeout(storyTimer);
+      storyTimer = setTimeout(() => nextStory(), 5100);
+    }
+
+    function nextStory() { openStoryAt(currentStoryIdx + 1); }
+    function prevStory() { openStoryAt(Math.max(0, currentStoryIdx - 1)); }
+    function closeStoryViewer() { clearTimeout(storyTimer); closeModal('storyViewerModal'); }
+
+    function openProfileFromStory() {
+      const s = allStories[currentStoryIdx];
+      closeStoryViewer();
+      if (s) openProfile(s.user_id);
+    }
+
+    async function deleteCurrentStory() {
+      const s = allStories[currentStoryIdx];
+      if (!s || !confirm('Xóa Story này?')) return;
+      await sb.from('stories').delete().eq('id', s.id);
+      closeStoryViewer();
+      await refreshAllData();
+    }
+
+    async function replyToStory(e) {
+      e.preventDefault();
+      const s = allStories[currentStoryIdx];
+      const input = document.getElementById('storyReplyInput');
+      const text = input.value.trim();
+      if (!s || !text || !currentUser) return;
+      input.value = '';
+      await sb.from('messages').insert({ sender_id: currentUser.id, receiver_id: s.user_id, content: `💬 Trả lời Story: "${text}"`, image_url: '' });
+      showToast('Đã gửi phản hồi tới ' + (profilesMap[s.user_id]?.username || s.username));
+    }
+
+    async function heartStory() {
+      const s = allStories[currentStoryIdx];
+      if (!s || !currentUser) return;
+      await sb.from('messages').insert({ sender_id: currentUser.id, receiver_id: s.user_id, content: `❤️ Đã thả tim Story của bạn!`, image_url: '' });
+      showToast('Đã thả tim Story!');
+    }
+
+    function slidePost(prefix, postId, dir, total) {
+      const key = `${prefix}-${postId}`;
+      const cur = carouselState[key] || 0;
+      const next = (cur + dir + total) % total;
+      carouselState[key] = next;
+      for (let i = 0; i < total; i++) {
+        const el = document.getElementById(`${key}-slide-${i}`);
+        if (el) {
+          el.classList.toggle('hidden', i !== next);
+          if (i !== next && el.tagName === 'VIDEO' && !el.paused) el.pause();
+        }
+      }
+      const badge = document.getElementById(`${key}-badge`);
+      if (badge) badge.textContent = `${next + 1}/${total}`;
+    }
+
+    // Cập nhật chỉ phần chân bài viết (Likes/Comments/Bookmark) mà KHÔNG làm reload video/ảnh!
+    function updatePostFooterAcrossViews(postId) {
+      const post = allPosts.find(p => p.id === postId);
+      if (!post) return;
+      ['feed', 'reels', 'detail'].forEach(prefix => {
+        const footerEl = document.getElementById(`${prefix}-footer-${postId}`);
+        if (footerEl) {
+          footerEl.innerHTML = buildPostFooterHtml(post, prefix);
+        }
+      });
+    }
+
+    async function doubleTapLike(prefix, postId) {
+      const heart = document.getElementById(`${prefix}-heart-anim-${postId}`);
+      if (heart) {
+        heart.classList.remove('opacity-0', 'scale-0');
+        heart.classList.add('opacity-100', 'scale-125');
+        setTimeout(() => {
+          heart.classList.remove('opacity-100', 'scale-125');
+          heart.classList.add('opacity-0', 'scale-0');
+        }, 650);
+      }
+      if (!currentUser) return openModal('authModal');
+      const post = allPosts.find(p => p.id === postId);
+      if (post && !post.likes.some(l => l.user_id === currentUser.id)) {
+        post.likes.push({ post_id: postId, user_id: currentUser.id, reaction: '❤️', created_at: new Date().toISOString() });
+        updatePostFooterAcrossViews(postId);
+        await sb.from('likes').insert({ post_id: postId, user_id: currentUser.id, reaction: '❤️' });
+      }
+    }
+
+    function toggleReactionTray(prefix, postId) {
+      const tray = document.getElementById(`${prefix}-react-tray-${postId}`);
+      if (tray) tray.classList.toggle('hidden');
+    }
+
+    async function reactToPost(postId, emoji) {
+      if (!currentUser) return openModal('authModal');
+      const post = allPosts.find(p => p.id === postId);
+      if (!post) return;
+      const idx = post.likes.findIndex(l => l.user_id === currentUser.id);
+
+      if (idx === -1) {
+        post.likes.push({ post_id: postId, user_id: currentUser.id, reaction: emoji, created_at: new Date().toISOString() });
+        updatePostFooterAcrossViews(postId);
+        await sb.from('likes').insert({ post_id: postId, user_id: currentUser.id, reaction: emoji });
+      } else if (post.likes[idx].reaction === emoji) {
+        post.likes.splice(idx, 1);
+        updatePostFooterAcrossViews(postId);
+        await sb.from('likes').delete().match({ post_id: postId, user_id: currentUser.id });
+      } else {
+        post.likes[idx].reaction = emoji;
+        updatePostFooterAcrossViews(postId);
+        await sb.from('likes').update({ reaction: emoji }).match({ post_id: postId, user_id: currentUser.id });
+      }
+    }
+
+    async function toggleLike(postId) {
+      if (!currentUser) return openModal('authModal');
+      const post = allPosts.find(p => p.id === postId);
+      if (!post) return;
+      const idx = post.likes.findIndex(l => l.user_id === currentUser.id);
+
+      if (idx !== -1) {
+        post.likes.splice(idx, 1);
+        updatePostFooterAcrossViews(postId);
+        await sb.from('likes').delete().match({ post_id: postId, user_id: currentUser.id });
+      } else {
+        post.likes.push({ post_id: postId, user_id: currentUser.id, reaction: '❤️', created_at: new Date().toISOString() });
+        updatePostFooterAcrossViews(postId);
+        await sb.from('likes').insert({ post_id: postId, user_id: currentUser.id, reaction: '❤️' });
+      }
+    }
+
+    function openLikesModal(postId) {
+      const post = allPosts.find(p => p.id === postId);
+      if (!post) return;
+      const listEl = document.getElementById('likesModalList');
+      if (post.likes.length === 0) {
+        listEl.innerHTML = `<p class="p-8 text-center text-sm text-gray-400">Chưa có lượt thích nào.</p>`;
+      } else {
+        listEl.innerHTML = post.likes.map(l => {
+          const prof = profilesMap[l.user_id];
+          const name = escapeHtml(prof?.username || 'Người dùng');
+          const isMe = currentUser && currentUser.id === l.user_id;
+          const isFollowing = currentUser && followsList.some(f => f.follower_id === currentUser.id && f.following_id === l.user_id);
+          return `
+            <div class="p-3.5 flex items-center justify-between gap-3">
+              <button onclick="openProfile('${l.user_id}')" class="flex items-center gap-3 text-left min-w-0 flex-1">
+                ${getAvatarHtml(l.user_id, name, 'w-9 h-9 text-xs', true)}
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold text-sm flex items-center gap-1 min-w-0"><span class="truncate">${name}</span>${getBadgeHtml(l.user_id)}</p>
+                  <p class="text-xs text-gray-400">Đã thả ${l.reaction || '❤️'}</p>
+                </div>
+              </button>
+              ${!isMe ? `<button onclick="toggleFollow('${l.user_id}'); closeModal('likesModal');" class="${isFollowing ? 'bg-gray-200 dark:bg-zinc-800' : 'bg-blue-500 text-white'} px-3 py-1 rounded-lg text-xs font-semibold flex-shrink-0">${isFollowing ? 'Đang theo dõi' : 'Theo dõi'}</button>` : ''}
+            </div>`;
+        }).join('');
+      }
+      openModal('likesModal');
+    }
+
+    // Modal xem danh sách Người theo dõi / Đang theo dõi trên Profile
+    function openFollowsModal(type) {
+      if (!viewingProfileId) return;
+      const isFollowers = type === 'followers';
+      document.getElementById('followsModalTitle').textContent = isFollowers ? 'Người theo dõi' : 'Đang theo dõi';
+
+      const targetIds = isFollowers
+        ? followsList.filter(f => f.following_id === viewingProfileId).map(f => f.follower_id)
+        : followsList.filter(f => f.follower_id === viewingProfileId).map(f => f.following_id);
+
+      const listEl = document.getElementById('followsModalList');
+      if (targetIds.length === 0) {
+        listEl.innerHTML = `<p class="p-8 text-center text-sm text-gray-400">Danh sách trống.</p>`;
+      } else {
+        listEl.innerHTML = targetIds.map(uid => {
+          const prof = profilesMap[uid];
+          const name = escapeHtml(prof?.username || 'Người dùng');
+          const isMe = currentUser && currentUser.id === uid;
+          const isFollowing = currentUser && followsList.some(f => f.follower_id === currentUser.id && f.following_id === uid);
+          return `
+            <div class="p-3.5 flex items-center justify-between gap-3">
+              <button onclick="openProfile('${uid}')" class="flex items-center gap-3 text-left min-w-0 flex-1">
+                ${getAvatarHtml(uid, name, 'w-9 h-9 text-xs', true)}
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold text-sm flex items-center gap-1 min-w-0"><span class="truncate">${name}</span>${getBadgeHtml(uid)}</p>
+                  <p class="text-xs text-gray-400 truncate">${escapeHtml(prof?.full_name || '')}</p>
+                </div>
+              </button>
+              ${!isMe ? `<button onclick="toggleFollow('${uid}'); openFollowsModal('${type}');" class="${isFollowing ? 'bg-gray-200 dark:bg-zinc-800' : 'bg-blue-500 text-white'} px-3 py-1 rounded-lg text-xs font-semibold flex-shrink-0">${isFollowing ? 'Đang theo dõi' : 'Theo dõi'}</button>` : ''}
+            </div>`;
+        }).join('');
+      }
+      openModal('followsModal');
+    }
+
+    async function downloadMedia(btn) {
+      const url = btn.dataset.url;
+      if (!url) return;
+      showToast('Đang tải xuống...');
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'instaclone_' + Date.now() + (url.includes('.mp4') ? '.mp4' : '.jpg');
+        a.click(); URL.revokeObjectURL(a.href);
+      } catch(e) { window.open(url, '_blank'); }
+    }
+
+    function replyToComment(prefix, postId, btn) {
+      if (!currentUser) return openModal('authModal');
+      const uname = btn.dataset.uname;
+      const input = document.getElementById(`${prefix}-comment-input-${postId}`);
+      if (!input) return;
+      input.value = `@${uname} ` + input.value.replace(new RegExp(`^@${uname}\\s*`), '');
+      input.focus();
+    }
+
+    function buildPostFooterHtml(post, prefix) {
+      const myReaction = currentUser ? post.likes.find(l => l.user_id === currentUser.id)?.reaction : null;
+      const isSaved = currentUser && (post.bookmarks || []).some(b => b.user_id === currentUser.id);
+      const sortedComments = [...(post.comments || [])].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      const prof = profilesMap[post.user_id];
+      const safeUser = escapeHtml(prof?.username || post.username);
+      const items = getPostMediaItems(post);
+      const isTextOnly = items.length === 0;
+      const firstMediaUrl = items[0]?.url || '';
+      const uniqueReacts = [...new Set(post.likes.map(l => l.reaction || '❤️'))].slice(0, 3).join('');
+
+      const likeBtnIcon = myReaction
+        ? (myReaction === '❤️' ? `<i class="fa-solid fa-heart text-red-500"></i>` : `<span class="text-xl leading-none">${myReaction}</span>`)
+        : `<i class="fa-regular fa-heart"></i>`;
+
+      return `
+        <div class="px-4 pt-3 pb-2">
+          <div class="flex items-center justify-between text-2xl mb-2">
+            <div class="flex items-center gap-3.5 relative">
+              <div class="relative group flex items-center">
+                <button onclick="toggleLike(${post.id})" class="hover:opacity-70 active:scale-125 transition flex items-center">${likeBtnIcon}</button>
+                <button onclick="toggleReactionTray('${prefix}', ${post.id})" title="Chọn cảm xúc khác" class="ml-1 text-xs text-gray-400 hover:text-gray-600"><i class="fa-regular fa-face-smile"></i></button>
+                <div id="${prefix}-react-tray-${post.id}" class="hidden group-hover:flex absolute bottom-8 left-0 bg-white dark:bg-zinc-800 border dark:border-zinc-700 shadow-xl rounded-full px-2.5 py-1.5 gap-2 text-xl z-20">
+                  ${['❤️','😂','😮','😢','😡'].map(em => `<button type="button" onclick="reactToPost(${post.id}, '${em}')" class="hover:scale-125 transition">${em}</button>`).join('')}
+                </div>
+              </div>
+              <button onclick="document.getElementById('${prefix}-comment-input-${post.id}').focus()" class="hover:opacity-60"><i class="fa-regular fa-comment"></i></button>
+              <button onclick="sharePost(${post.id})" title="Chia sẻ link" class="hover:opacity-60 text-xl"><i class="fa-regular fa-share-from-square"></i></button>
+              ${firstMediaUrl ? `<button data-url="${escapeHtml(firstMediaUrl)}" onclick="downloadMedia(this)" title="Tải về máy" class="hover:opacity-60 text-xl"><i class="fa-solid fa-download"></i></button>` : ''}
+            </div>
+            <button onclick="toggleBookmark(${post.id})" title="Lưu bài viết" class="${isSaved ? 'text-gray-900 dark:text-white' : 'hover:opacity-60'} transition">
+              <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
+            </button>
+          </div>
+
+          <button onclick="openLikesModal(${post.id})" class="font-semibold text-sm mb-1 hover:underline flex items-center gap-1">
+            ${uniqueReacts ? `<span>${uniqueReacts}</span>` : ''}
+            <span>${post.likes.length} lượt thích</span>
+          </button>
+
+          ${(!isTextOnly && post.caption) ? `<p class="text-sm mb-2"><span class="font-semibold mr-1">${safeUser}</span>${formatCaptionHtml(post.caption)}</p>` : ''}
+
+          <div class="space-y-1.5 mb-2 max-h-36 overflow-y-auto">
+            ${sortedComments.map(c => {
+              const canDelCmt = currentUser && (c.user_id === currentUser.id || isAdmin());
+              const cmtName = escapeHtml(profilesMap[c.user_id]?.username || c.username);
+              return `<div class="text-sm flex items-start justify-between gap-2 group">
+                <p class="flex-1 min-w-0 break-words">
+                  <button type="button" onclick="openProfile('${c.user_id}')" class="font-semibold mr-1 hover:underline">${cmtName}</button>${formatCaptionHtml(c.content)}
+                  <button type="button" data-uname="${cmtName}" onclick="replyToComment('${prefix}', ${post.id}, this)" class="text-[11px] text-gray-400 hover:text-blue-500 ml-1.5 font-medium">Trả lời</button>
+                </p>
+                ${canDelCmt ? `<button onclick="deleteComment(${c.id}, ${post.id})" class="text-xs text-gray-400 hover:text-red-500 opacity-60 group-hover:opacity-100 flex-shrink-0">&times;</button>` : ''}
+              </div>`;
+            }).join('')}
+          </div>
+          <p class="text-[11px] text-gray-400 uppercase mb-1">${new Date(post.created_at).toLocaleDateString('vi-VN')}</p>
+        </div>
+        <form onsubmit="addComment(event, ${post.id}, '${prefix}')" class="border-t dark:border-zinc-800 px-4 py-2.5 flex items-center gap-2">
+          <input id="${prefix}-comment-input-${post.id}" type="text" placeholder="Thêm bình luận (có thể @tên_bạn)..." class="flex-1 text-sm bg-transparent focus:outline-none" />
+          <button type="submit" class="text-blue-500 font-semibold text-sm">Đăng</button>
+        </form>
+      `;
+    }
+
+    function buildPostCardHtml(post, prefix = 'feed') {
+      const isOwner = currentUser && post.user_id === currentUser.id;
+      const canDelete = isOwner || isAdmin();
+      const prof = profilesMap[post.user_id];
+      const safeUser = escapeHtml(prof?.username || post.username);
+      const items = getPostMediaItems(post);
+      const key = `${prefix}-${post.id}`;
+      carouselState[key] = 0;
+
+      let bodyMediaHtml = '';
+      const isTextOnly = items.length === 0;
+      const heartOverlayHtml = `<i id="${prefix}-heart-anim-${post.id}" class="fa-solid fa-heart text-white drop-shadow-2xl text-7xl absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0 scale-0 transition-all duration-300 pointer-events-none z-10"></i>`;
+
+      if (isTextOnly) {
+        bodyMediaHtml = post.bg_style
+          ? `<div ondblclick="doubleTapLike('${prefix}', ${post.id})" class="${post.bg_style} relative min-h-[260px] flex items-center justify-center p-8 text-center text-xl sm:text-2xl font-bold whitespace-pre-line cursor-pointer">${escapeHtml(post.caption)}${heartOverlayHtml}</div>`
+          : `<div class="px-4 py-3 text-base leading-relaxed whitespace-pre-line">${formatCaptionHtml(post.caption)}</div>`;
+      } else {
+        const slidesHtml = items.map((item, idx) => {
+          const cls = idx === 0 ? '' : 'hidden';
+          return item.type === 'video'
+            ? `<video id="${key}-slide-${idx}" src="${escapeHtml(item.url)}" controls playsinline onplay="handleVideoPlay(this)" class="${cls} w-full max-h-[600px] bg-black"></video>`
+            : `<img id="${key}-slide-${idx}" src="${escapeHtml(item.url)}" loading="lazy" ondblclick="doubleTapLike('${prefix}', ${post.id})" class="${cls} w-full max-h-[600px] object-cover bg-gray-100 dark:bg-zinc-900 cursor-pointer" />`;
+        }).join('');
+
+        const controlsHtml = items.length > 1 ? `
+          <span id="${key}-badge" class="absolute top-3 right-3 bg-black/60 text-white text-xs px-2.5 py-0.5 rounded-full">1/${items.length}</span>
+          <button onclick="slidePost('${prefix}', ${post.id}, -1, ${items.length})" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+          <button onclick="slidePost('${prefix}', ${post.id}, 1, ${items.length})" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+        ` : '';
+        bodyMediaHtml = `<div class="relative overflow-hidden">${slidesHtml}${controlsHtml}${heartOverlayHtml}</div>`;
+      }
+
+      return `
+        <article class="bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden animate-card">
+          <div class="flex items-center justify-between px-4 py-3 gap-2">
+            <button onclick="openProfile('${post.user_id}')" class="flex items-center gap-3 font-semibold text-sm hover:opacity-80 min-w-0 flex-1">
+              ${getAvatarHtml(post.user_id, safeUser, 'w-8 h-8 text-xs', true)}
+              <span class="flex items-center gap-1 min-w-0"><span class="truncate">${safeUser}</span>${getBadgeHtml(post.user_id)}</span>
+            </button>
+            <div class="flex gap-3 text-gray-400 text-sm flex-shrink-0">
+              ${!isOwner ? `<button onclick="reportPost(${post.id})" title="Báo cáo bài viết" class="hover:text-orange-500"><i class="fa-regular fa-flag"></i></button>` : ''}
+              ${isOwner ? `<button onclick="editPostCaption(${post.id})" title="Sửa" class="hover:text-blue-500"><i class="fa-regular fa-pen-to-square"></i></button>` : ''}
+              ${canDelete ? `<button onclick="deletePost(${post.id})" title="Xóa bài" class="hover:text-red-500"><i class="fa-regular fa-trash-can"></i></button>` : ''}
+            </div>
+          </div>
+
+          ${bodyMediaHtml}
+
+          <div id="${prefix}-footer-${post.id}">
+            ${buildPostFooterHtml(post, prefix)}
+          </div>
+        </article>`;
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feedContainer');
+      let list = allPosts;
+      if (feedFilter === 'following' && currentUser) {
+        const myFollowingIds = followsList.filter(f => f.follower_id === currentUser.id).map(f => f.following_id);
+        list = list.filter(p => myFollowingIds.includes(p.user_id) || p.user_id === currentUser.id);
+      }
+      if (activeHashtag) {
+        const tagLower = activeHashtag.toLowerCase();
+        list = list.filter(p => (p.caption || '').toLowerCase().includes(tagLower));
+      }
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white dark:bg-zinc-950 border dark:border-zinc-800 rounded-xl p-10 text-center text-gray-500">Không có bài viết nào phù hợp!</div>`;
+        return;
+      }
+      container.innerHTML = list.map(p => buildPostCardHtml(p, 'feed')).join('');
+    }
+
+    function sharePost(postId) {
+      const url = `${window.location.origin}${window.location.pathname}?post=${postId}`;
+      if (navigator.clipboard) { navigator.clipboard.writeText(url); showToast('Đã sao chép đường link bài viết!'); }
+      else prompt('Copy link bài viết:', url);
+    }
+
+    function renderProfileView(userId) {
+      const prof = profilesMap[userId] || { username: 'nguoi_dung', full_name: '', bio: '' };
+      const userPosts = allPosts.filter(p => p.user_id === userId);
+      const isMe = currentUser && currentUser.id === userId;
+
+      document.getElementById('profileAvatarBox').innerHTML = getAvatarHtml(userId, prof.username, 'w-full h-full text-3xl', true);
+      document.getElementById('profileUsername').textContent = prof.username;
+      document.getElementById('profileBadgesArea').innerHTML = getBadgeHtml(userId);
+      document.getElementById('profileFullName').textContent = prof.full_name || '';
+      document.getElementById('profileBio').textContent = prof.bio || '';
+      document.getElementById('statPosts').textContent = userPosts.length;
+      document.getElementById('statFollowers').textContent = followsList.filter(f => f.following_id === userId).length;
+      document.getElementById('statFollowing').textContent = followsList.filter(f => f.follower_id === userId).length;
+
+      const btnArea = document.getElementById('profileActionBtn');
+      if (isMe) {
+        btnArea.innerHTML = `<button onclick="openEditProfile()" class="bg-gray-100 dark:bg-zinc-800 hover:opacity-80 px-3 py-1.5 rounded-lg text-xs font-semibold">Chỉnh sửa trang cá nhân</button>`;
+        document.getElementById('profileTabs').classList.remove('hidden');
+      } else {
+        const isFollowing = currentUser && followsList.some(f => f.follower_id === currentUser.id && f.following_id === userId);
+        btnArea.innerHTML = `
+          <button onclick="toggleFollow('${userId}')" class="${isFollowing ? 'bg-gray-200 dark:bg-zinc-800 text-gray-900 dark:text-white' : 'bg-blue-500 text-white'} px-4 py-1.5 rounded-lg text-xs font-semibold transition">${isFollowing ? 'Đang theo dõi' : 'Theo dõi'}</button>
+          <button onclick="openChatWithUser('${userId}')" class="bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition"><i class="fa-regular fa-paper-plane mr-1"></i>Nhắn tin</button>`;
+        document.getElementById('profileTabs').classList.add('hidden');
+        profileSubTab = 'posts';
+      }
+
+      document.getElementById('tabPostsBtn').className = `py-3 border-t-2 flex items-center gap-1.5 ${profileSubTab==='posts' ? 'border-gray-900 dark:border-white' : 'border-transparent text-gray-400'}`;
+      document.getElementById('tabSavedBtn').className = `py-3 border-t-2 flex items-center gap-1.5 ${profileSubTab==='saved' ? 'border-gray-900 dark:border-white' : 'border-transparent text-gray-400'}`;
+
+      const listToShow = (isMe && profileSubTab === 'saved')
+        ? allPosts.filter(p => (p.bookmarks || []).some(b => b.user_id === currentUser.id))
+        : userPosts;
+
+      document.getElementById('profileGrid').innerHTML = listToShow.length === 0
+        ? `<div class="col-span-3 text-center py-10 text-sm text-gray-400">${profileSubTab==='saved' ? 'Bạn chưa lưu bài viết nào.' : 'Chưa có bài viết nào.'}</div>`
+        : listToShow.map(renderGridItem).join('');
+    }
+
+    async function openPostDetail(postId) {
+      let post = allPosts.find(p => p.id === postId);
+      if (!post) {
+        const { data } = await sb.from('posts').select('*, likes(user_id, created_at, reaction), comments(*), bookmarks(user_id)').eq('id', postId).single();
+        if (data) { post = data; allPosts.push(data); }
+      }
+      if (!post) return showToast('Không tìm thấy bài viết!');
+      document.getElementById('postDetailContent').innerHTML = buildPostCardHtml(post, 'detail');
+      openModal('postDetailModal');
+    }
+
+    // Optimistic Follow
+    async function toggleFollow(targetUserId) {
+      if (!currentUser) return openModal('authModal');
+      const idx = followsList.findIndex(f => f.follower_id === currentUser.id && f.following_id === targetUserId);
+      if (idx !== -1) {
+        followsList.splice(idx, 1);
+        renderRightSidebar();
+        if (currentTab === 'profile' && viewingProfileId) renderProfileView(viewingProfileId);
+        await sb.from('follows').delete().match({ follower_id: currentUser.id, following_id: targetUserId });
+      } else {
+        followsList.push({ follower_id: currentUser.id, following_id: targetUserId, created_at: new Date().toISOString() });
+        renderRightSidebar();
+        if (currentTab === 'profile' && viewingProfileId) renderProfileView(viewingProfileId);
+        await sb.from('follows').insert({ follower_id: currentUser.id, following_id: targetUserId });
+      }
+    }
+
+    function openEditProfile() {
+      const prof = profilesMap[currentUser.id] || {};
+      document.getElementById('editFullNameInput').value = prof.full_name || '';
+      document.getElementById('editBioInput').value = prof.bio || '';
+      openModal('editProfileModal');
+    }
+
+    async function saveProfile() {
+      const btn = document.getElementById('saveProfileBtn');
+      btn.textContent = 'Đang nén & lưu...';
+      const rawFile = document.getElementById('editAvatarInput').files[0];
+      let avatarUrl = profilesMap[currentUser.id]?.avatar_url || '';
+
+      if (rawFile) {
+        const file = await compressImage(rawFile, 400, 0.8);
+        const fileName = `avatars/${currentUser.id}_${Date.now()}.jpg`;
+        const { error } = await sb.storage.from('photos').upload(fileName, file);
+        if (!error) avatarUrl = sb.storage.from('photos').getPublicUrl(fileName).data.publicUrl;
+      }
+
+      await sb.from('profiles').update({
+        full_name: document.getElementById('editFullNameInput').value.trim(),
+        bio: document.getElementById('editBioInput').value.trim(),
+        avatar_url: avatarUrl
+      }).eq('id', currentUser.id);
+
+      btn.textContent = 'Lưu thay đổi';
+      closeModal('editProfileModal');
+      await refreshAllData();
+    }
+
+    function selectBgStyle(style) {
+      selectedBgStyle = style;
+      const wrapper = document.getElementById('statusPreviewWrapper');
+      const textarea = document.getElementById('postCaptionInput');
+      wrapper.className = style ? `${style} rounded-lg p-2` : 'rounded-lg';
+      textarea.className = style
+        ? 'w-full bg-transparent p-4 text-center text-lg font-bold placeholder-white/70 focus:outline-none'
+        : 'w-full border dark:border-zinc-700 bg-transparent rounded-lg p-3 text-sm focus:outline-none';
+    }
+
+    function openPostModal(mode = 'post') {
+      if (!currentUser) return openModal('authModal');
+      uploadMode = mode;
+      selectBgStyle('');
+      const input = document.getElementById('postImageInput');
+      input.accept = mode === 'story' ? 'image/*' : 'image/*,video/*';
+      input.multiple = mode !== 'story';
+      document.getElementById('uploadHintText').textContent = mode === 'story' ? 'Chọn 1 Ảnh cho Story' : 'Thêm Ảnh hoặc Video (Không bắt buộc)';
+      document.getElementById('postModalTitle').textContent = mode === 'story' ? 'Đăng Tin (Story 24h)' : 'Tạo bài viết mới';
+      document.getElementById('statusPreviewWrapper').classList.toggle('hidden', mode === 'story');
+      document.getElementById('bgPickerRow').classList.toggle('hidden', mode === 'story');
+      openModal('postModal');
+    }
+
+    function closePostModal() {
+      closeModal('postModal'); selectBgStyle('');
+      document.getElementById('postImageInput').value = '';
+      document.getElementById('postCaptionInput').value = '';
+      document.getElementById('multiPreviewContainer').innerHTML = '';
+      document.getElementById('multiPreviewContainer').classList.add('hidden');
+      document.getElementById('imagePreviewBox').classList.remove('hidden');
+    }
+
+    function previewMedia(e) {
+      const files = Array.from(e.target.files);
+      if (files.length === 0) return;
+      selectBgStyle('');
+      document.getElementById('imagePreviewBox').classList.add('hidden');
+      const container = document.getElementById('multiPreviewContainer');
+      container.classList.remove('hidden');
+      container.innerHTML = files.map(f => {
+        const url = URL.createObjectURL(f);
+        return f.type.startsWith('video/')
+          ? `<video src="${url}" class="w-full h-24 object-cover rounded" muted></video>`
+          : `<img src="${url}" class="w-full h-24 object-cover rounded" />`;
+      }).join('');
+    }
+
+    async function submitPost() {
+      const rawFiles = Array.from(document.getElementById('postImageInput').files);
+      const caption = document.getElementById('postCaptionInput').value.trim();
+
+      if (uploadMode === 'story' && rawFiles.length === 0) return alert('Vui lòng chọn 1 tấm ảnh cho Story!');
+      if (uploadMode === 'post' && rawFiles.length === 0 && !caption) return alert('Hãy viết nội dung hoặc chọn Ảnh/Video!');
+      if (rawFiles.some(f => f.type.startsWith('video/') && f.size > 20 * 1024 * 1024)) return alert('Video quá nặng (tối đa 20MB)!');
+
+      const btn = document.getElementById('sharePostBtn');
+      btn.textContent = 'Đang xử lý...'; btn.disabled = true;
+
+      const mediaList = [];
+      for (const rawFile of rawFiles) {
+        const file = await compressImage(rawFile, 1080, 0.82);
+        const fileName = `${currentUser.id}/${Date.now()}_${Math.random().toString(36).slice(2,6)}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+        const { error } = await sb.storage.from('photos').upload(fileName, file);
+        if (error) { alert('Lỗi tải file: ' + error.message); btn.textContent = 'Chia sẻ'; btn.disabled = false; return; }
+        const publicUrl = sb.storage.from('photos').getPublicUrl(fileName).data.publicUrl;
+        mediaList.push({ url: publicUrl, type: file.type.startsWith('video/') ? 'video' : 'image' });
+      }
+
+      const username = profilesMap[currentUser.id]?.username || currentUser.email.split('@')[0];
+      if (uploadMode === 'story') {
+        await sb.from('stories').insert({ user_id: currentUser.id, username, image_url: mediaList[0].url });
+      } else if (mediaList.length === 0) {
+        await sb.from('posts').insert({ user_id: currentUser.id, username, image_url: null, media_type: 'text', media_urls: [], caption, bg_style: selectedBgStyle });
+      } else {
+        await sb.from('posts').insert({ user_id: currentUser.id, username, image_url: mediaList[0].url, media_type: mediaList[0].type, media_urls: mediaList, caption, bg_style: '' });
+      }
+      closePostModal();
+      await refreshAllData();
+      showToast(uploadMode === 'story' ? 'Đã đăng Story!' : 'Đã đăng bài viết mới!');
+      btn.textContent = 'Chia sẻ'; btn.disabled = false;
+    }
+
+    async function reportPost(postId) {
+      if (!currentUser) return openModal('authModal');
+      const reason = prompt('Lý do bạn muốn báo cáo bài viết này:');
+      if (!reason || !reason.trim()) return;
+      await sb.from('reports').insert({ post_id: postId, reporter_id: currentUser.id, reason: reason.trim() });
+      showToast('Đã gửi báo cáo tới Admin!');
+    }
+
+    async function toggleBookmark(postId) {
+      if (!currentUser) return openModal('authModal');
+      const post = allPosts.find(p => p.id === postId);
+      if (!post) return;
+      const idx = (post.bookmarks || []).findIndex(b => b.user_id === currentUser.id);
+      if (idx !== -1) {
+        post.bookmarks.splice(idx, 1);
+        updatePostFooterAcrossViews(postId);
+        showToast('Đã bỏ lưu bài viết');
+        await sb.from('bookmarks').delete().match({ post_id: postId, user_id: currentUser.id });
+      } else {
+        if (!post.bookmarks) post.bookmarks = [];
+        post.bookmarks.push({ post_id: postId, user_id: currentUser.id });
+        updatePostFooterAcrossViews(postId);
+        showToast('Đã lưu bài viết');
+        await sb.from('bookmarks').insert({ post_id: postId, user_id: currentUser.id });
+      }
+    }
+
+    async function addComment(e, postId, prefix = 'feed') {
+      e.preventDefault();
+      if (!currentUser) return openModal('authModal');
+      const input = document.getElementById(`${prefix}-comment-input-${postId}`);
+      const content = input.value.trim();
+      if (!content) return;
+      input.value = '';
+      const username = profilesMap[currentUser.id]?.username || currentUser.email.split('@')[0];
+
+      const { data, error } = await sb.from('comments').insert({ post_id: postId, user_id: currentUser.id, username, content }).select().single();
+      if (!error && data) {
+        const post = allPosts.find(p => p.id === postId);
+        if (post) {
+          post.comments.push(data);
+          updatePostFooterAcrossViews(postId);
+        }
+      }
+    }
+
+    async function deleteComment(commentId, postId) {
+      if (!confirm('Xóa bình luận này?')) return;
+      const post = allPosts.find(p => p.id === postId);
+      if (post) {
+        post.comments = post.comments.filter(c => c.id !== commentId);
+        updatePostFooterAcrossViews(postId);
+      }
+      await sb.from('comments').delete().eq('id', commentId);
+    }
+
+    async function editPostCaption(postId) {
+      const post = allPosts.find(p => p.id === postId);
+      const newCap = prompt('Nhập chú thích mới:', post?.caption || '');
+      if (newCap === null) return;
+      const trimmed = newCap.trim();
+      if (post) post.caption = trimmed;
+      await sb.from('posts').update({ caption: trimmed }).eq('id', postId);
+      renderActiveTab();
+      if (!document.getElementById('postDetailModal').classList.contains('hidden')) openPostDetail(postId);
+      showToast('Đã cập nhật bài viết!');
+    }
+
+    async function deletePost(postId) {
+      if (!confirm('Xóa bài viết này?')) return;
+      allPosts = allPosts.filter(p => p.id !== postId);
+      closeModal('postDetailModal');
+      renderActiveTab();
+      await sb.from('posts').delete().eq('id', postId);
+      if (!document.getElementById('adminPanelModal').classList.contains('hidden')) switchAdminTab('reports');
+      showToast('Đã xóa bài viết');
+    }
+
+    function openNotifications() {
+      if (!currentUser) return openModal('authModal');
+      try { localStorage.setItem('lastSeenNotif_' + currentUser.id, new Date().toISOString()); } catch(e) {}
+      updateNotifBadge();
+      const notifs = getMyNotifications();
+      document.getElementById('notificationsList').innerHTML = notifs.length === 0
+        ? `<p class="p-8 text-center text-sm text-gray-400">Chưa có thông báo mới nào.</p>`
+        : notifs.slice(0, 30).map(n => {
+            const name = escapeHtml(profilesMap[n.userId]?.username || 'Ai đó');
+            const action = n.postId ? `openPostDetail(${n.postId})` : `openProfile('${n.userId}')`;
+            return `
+              <button onclick="closeModal('notificationsModal'); ${action}" class="w-full p-3.5 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-zinc-800 text-left">
+                ${getAvatarHtml(n.userId, name, 'w-9 h-9 text-xs', true)}
+                <div class="text-sm flex-1">
+                  <span class="font-semibold">${name}</span> ${escapeHtml(n.text)}
+                  <p class="text-[11px] text-gray-400 mt-0.5">${new Date(n.time).toLocaleString('vi-VN')}</p>
+                </div>
+              </button>`;
+          }).join('');
+      openModal('notificationsModal');
+    }
+
+    // ================= NHÓM CHAT, NHẮN TIN RIÊNG & VOICE/TYPING =================
+    function openCreateGroupModal() {
+      if (!currentUser) return openModal('authModal');
+      selectedGroupMemberIds = new Set();
+      document.getElementById('newGroupNameInput').value = '';
+      document.getElementById('groupMemberSearch').value = '';
+      renderCreateGroupUsers();
+      openModal('createGroupModal');
+    }
+
+    function toggleSelectGroupMember(uid) {
+      if (selectedGroupMemberIds.has(uid)) selectedGroupMemberIds.delete(uid);
+      else selectedGroupMemberIds.add(uid);
+    }
+
+    function renderCreateGroupUsers() {
+      const q = (document.getElementById('groupMemberSearch')?.value || '').toLowerCase();
+      const others = Object.values(profilesMap).filter(p => p.id !== currentUser.id && (!q || p.username.toLowerCase().includes(q)));
+      const box = document.getElementById('createGroupUsersList');
+      if (others.length === 0) {
+        box.innerHTML = `<p class="p-4 text-center text-xs text-gray-400">Không tìm thấy ai.</p>`;
+        return;
+      }
+      box.innerHTML = others.map(u => `
+        <label class="p-2.5 flex items-center justify-between gap-2 cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-800">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            ${getAvatarHtml(u.id, u.username, 'w-8 h-8 text-xs', true)}
+            <span class="text-xs font-semibold flex items-center gap-1 min-w-0"><span class="truncate">${escapeHtml(u.username)}</span>${getBadgeHtml(u.id)}</span>
+          </div>
+          <input type="checkbox" ${selectedGroupMemberIds.has(u.id) ? 'checked' : ''} onchange="toggleSelectGroupMember('${u.id}')" class="w-4 h-4 accent-blue-500" />
+        </label>`).join('');
+    }
+
+    async function submitCreateGroup() {
+      const name = document.getElementById('newGroupNameInput').value.trim();
+      if (!name) return alert('Vui lòng nhập tên nhóm!');
+      const memberIds = Array.from(new Set([currentUser.id, ...selectedGroupMemberIds]));
+
+      const { data, error } = await sb.from('chat_groups').insert({
+        name,
+        created_by: currentUser.id,
+        member_ids: memberIds
+      }).select().single();
+
+      if (error) return alert('Lỗi tạo nhóm: ' + error.message);
+
+      closeModal('createGroupModal');
+      await fetchMyGroups();
+      renderChatUsersList();
+      selectGroupChat(data.id);
+      showToast(`Đã tạo nhóm "${name}"!`);
+    }
+
+    function getActiveGroup() {
+      if (!activeChatUserId || !activeChatUserId.startsWith('GROUP:')) return null;
+      const gid = Number(activeChatUserId.replace('GROUP:', ''));
+      return myGroups.find(g => g.id === gid) || null;
+    }
+
+    function openGroupMembersModal() {
+      const g = getActiveGroup();
+      if (!g) return;
+      document.getElementById('groupMembersTitle').textContent = `Nhóm: ${g.name} (${g.member_ids.length})`;
+      const nonMembers = Object.values(profilesMap).filter(p => !g.member_ids.includes(p.id));
+      const canDeleteGroup = g.created_by === currentUser.id || isAdmin();
+
+      let html = `<div><p class="text-xs font-semibold text-gray-500 mb-2">Thành viên hiện tại</p><div class="divide-y dark:divide-zinc-800 border dark:border-zinc-800 rounded-lg">`;
+      html += g.member_ids.map(uid => {
+        const u = profilesMap[uid] || { id: uid, username: 'Người dùng' };
+        const canKick = (g.created_by === currentUser.id || isAdmin()) && uid !== g.created_by;
+        return `
+          <div class="p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              ${getAvatarHtml(uid, u.username, 'w-8 h-8 text-xs', true)}
+              <span class="text-xs font-semibold flex items-center gap-1 min-w-0"><span class="truncate">${escapeHtml(u.username)}</span>${getBadgeHtml(uid)}</span>
+            </div>
+            ${uid === g.created_by ? `<span class="text-[10px] text-blue-500 font-semibold">Trưởng nhóm</span>` : (canKick ? `<button onclick="removeMemberFromGroup(${g.id}, '${uid}')" class="text-[11px] text-red-500 hover:underline">Mời ra</button>` : '')}
+          </div>`;
+      }).join('');
+      html += `</div></div>`;
+
+      if (nonMembers.length > 0) {
+        html += `<div><p class="text-xs font-semibold text-gray-500 mb-2">Thêm người vào nhóm</p><div class="divide-y dark:divide-zinc-800 border dark:border-zinc-800 rounded-lg max-h-44 overflow-y-auto">`;
+        html += nonMembers.map(u => `
+          <div class="p-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              ${getAvatarHtml(u.id, u.username, 'w-7 h-7 text-[10px]', true)}
+              <span class="text-xs font-medium flex items-center gap-1 min-w-0"><span class="truncate">${escapeHtml(u.username)}</span>${getBadgeHtml(u.id)}</span>
+            </div>
+            <button onclick="addMemberToGroup(${g.id}, '${u.id}')" class="bg-blue-500 hover:bg-blue-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-md">+ Thêm</button>
+          </div>`).join('');
+        html += `</div></div>`;
+      }
+
+      html += `<div class="pt-2 border-t dark:border-zinc-800 flex gap-2">
+        <button onclick="leaveGroup(${g.id})" class="flex-1 bg-gray-100 dark:bg-zinc-800 text-red-500 text-xs font-semibold py-2 rounded-lg">Rời nhóm</button>
+        ${canDeleteGroup ? `<button onclick="deleteGroup(${g.id})" class="flex-1 bg-red-500 text-white text-xs font-semibold py-2 rounded-lg">Giải tán nhóm</button>` : ''}
+      </div>`;
+
+      document.getElementById('groupMembersBody').innerHTML = html;
+      openModal('groupMembersModal');
+    }
+
+    async function addMemberToGroup(groupId, uid) {
+      const g = myGroups.find(x => x.id === groupId);
+      if (!g) return;
+      const updated = Array.from(new Set([...g.member_ids, uid]));
+      const { error } = await sb.from('chat_groups').update({ member_ids: updated }).eq('id', groupId);
+      if (error) return alert('Lỗi: ' + error.message);
+      await fetchMyGroups();
+      renderChatUsersList();
+      selectGroupChat(groupId);
+      openGroupMembersModal();
+      showToast('Đã thêm thành viên vào nhóm!');
+    }
+
+    async function removeMemberFromGroup(groupId, uid) {
+      const g = myGroups.find(x => x.id === groupId);
+      if (!g) return;
+      const updated = g.member_ids.filter(id => id !== uid);
+      await sb.from('chat_groups').update({ member_ids: updated }).eq('id', groupId);
+      await fetchMyGroups();
+      renderChatUsersList();
+      selectGroupChat(groupId);
+      openGroupMembersModal();
+    }
+
+    async function leaveGroup(groupId) {
+      if (!confirm('Bạn muốn rời khỏi nhóm này?')) return;
+      const g = myGroups.find(x => x.id === groupId);
+      if (!g) return;
+      const updated = g.member_ids.filter(id => id !== currentUser.id);
+      await sb.from('chat_groups').update({ member_ids: updated }).eq('id', groupId);
+      closeModal('groupMembersModal');
+      await fetchMyGroups();
+      selectCommunityChat();
+      backToChatList();
+    }
+
+    async function deleteGroup(groupId) {
+      if (!confirm('Xóa vĩnh viễn nhóm chat này?')) return;
+      await sb.from('chat_groups').delete().eq('id', groupId);
+      closeModal('groupMembersModal');
+      await fetchMyGroups();
+      selectCommunityChat();
+      backToChatList();
+    }
+
+    function renderChatUsersList() {
+      const others = Object.values(profilesMap).filter(p => p.id !== currentUser.id);
+      let html = `
+        <button onclick="selectCommunityChat()" class="w-full p-3 flex items-center gap-2.5 hover:bg-blue-50 dark:hover:bg-zinc-800 text-left ${activeChatUserId === 'COMMUNITY' ? 'bg-blue-50 dark:bg-zinc-800' : ''}">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-400 text-white flex items-center justify-center text-sm flex-shrink-0"><i class="fa-solid fa-users"></i></div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold truncate">Chat Tổng</p>
+            <p class="text-[10px] text-green-500">${onlineUserIds.size} đang online</p>
+          </div>
+        </button>`;
+
+      if (myGroups.length > 0) {
+        html += `<div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400 bg-gray-50 dark:bg-zinc-950">Nhóm của bạn</div>`;
+        html += myGroups.map(g => `
+          <button onclick="selectGroupChat(${g.id})" class="w-full p-3 flex items-center gap-2.5 hover:bg-purple-50 dark:hover:bg-zinc-800 text-left ${activeChatUserId === 'GROUP:' + g.id ? 'bg-purple-50 dark:bg-zinc-800' : ''}">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center text-sm flex-shrink-0"><i class="fa-solid fa-user-group"></i></div>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-semibold truncate">${escapeHtml(g.name)}</p>
+              <p class="text-[10px] text-gray-400">${g.member_ids.length} thành viên</p>
+            </div>
+          </button>`).join('');
+      }
+
+      html += `<div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400 bg-gray-50 dark:bg-zinc-950">Tin nhắn riêng</div>`;
+      html += others.map(u => `
+        <button onclick="selectChatUser('${u.id}')" class="w-full p-3 flex items-center gap-2.5 hover:bg-gray-50 dark:hover:bg-zinc-800 text-left ${activeChatUserId === u.id ? 'bg-gray-100 dark:bg-zinc-800' : ''}">
+          ${getAvatarHtml(u.id, u.username, 'w-9 h-9 text-xs', true)}
+          <span class="text-sm font-medium flex items-center gap-1 min-w-0 flex-1"><span class="truncate">${escapeHtml(u.username)}</span>${getBadgeHtml(u.id)}</span>
+        </button>`).join('');
+
+      document.getElementById('chatUsersList').innerHTML = html;
+    }
+
+    async function openChatModal() {
+      if (!currentUser) return openModal('authModal');
+      try { localStorage.setItem('lastSeenChat_' + currentUser.id, new Date().toISOString()); } catch(e) {}
+      updateChatBadge();
+      await fetchMyGroups();
+      renderChatUsersList();
+      if (window.innerWidth >= 640) {
+        if (!activeChatUserId) selectCommunityChat();
+        else loadChatMessages();
+      } else {
+        backToChatList();
+      }
+      openModal('chatModal');
+    }
+
+    // Mở trực tiếp đoạn chat với 1 user từ Profile
+    async function openChatWithUser(userId) {
+      if (!currentUser) return openModal('authModal');
+      try { localStorage.setItem('lastSeenChat_' + currentUser.id, new Date().toISOString()); } catch(e) {}
+      updateChatBadge();
+      await fetchMyGroups();
+      openModal('chatModal');
+      await selectChatUser(userId);
+    }
+
+    function showChatPaneMobile() {
+      document.getElementById('chatSidebarPane').classList.add('hidden', 'sm:flex');
+      document.getElementById('chatMainPane').classList.remove('hidden');
+      document.getElementById('chatMainPane').classList.add('flex');
+    }
+
+    function backToChatList() {
+      document.getElementById('chatSidebarPane').classList.remove('hidden');
+      document.getElementById('chatMainPane').classList.add('hidden', 'sm:flex');
+    }
+
+    async function selectCommunityChat() {
+      activeChatUserId = 'COMMUNITY';
+      document.getElementById('chatTypingIndicator').classList.add('hidden');
+      document.getElementById('chatCallActions').classList.add('hidden');
+      document.getElementById('chatCallActions').classList.remove('flex');
+      document.getElementById('groupManageBtn').classList.add('hidden');
+      document.getElementById('chatPartnerName').innerHTML = `<i class="fa-solid fa-users text-blue-500"></i> <span class="truncate">Phòng Chat Tổng (Cộng đồng)</span>`;
+      renderChatUsersList(); showChatPaneMobile(); await loadChatMessages();
+    }
+
+    async function selectGroupChat(groupId) {
+      const g = myGroups.find(x => x.id === groupId);
+      if (!g) return selectCommunityChat();
+      activeChatUserId = 'GROUP:' + groupId;
+      document.getElementById('chatTypingIndicator').classList.add('hidden');
+      document.getElementById('chatCallActions').classList.remove('hidden');
+      document.getElementById('chatCallActions').classList.add('flex');
+      document.getElementById('groupManageBtn').classList.remove('hidden');
+      document.getElementById('chatPartnerName').innerHTML = `<div class="w-6 h-6 rounded-full bg-indigo-500 text-white flex items-center justify-center text-[10px] flex-shrink-0"><i class="fa-solid fa-user-group"></i></div> <span class="truncate">${escapeHtml(g.name)}</span> <span class="text-[11px] text-gray-400 font-normal flex-shrink-0">(${g.member_ids.length})</span>`;
+      renderChatUsersList(); showChatPaneMobile(); await loadChatMessages();
+    }
+
+    async function selectChatUser(userId) {
+      const prof = profilesMap[userId];
+      const username = prof?.username || 'Người dùng';
+      activeChatUserId = userId;
+      document.getElementById('chatTypingIndicator').classList.add('hidden');
+      document.getElementById('chatCallActions').classList.remove('hidden');
+      document.getElementById('chatCallActions').classList.add('flex');
+      document.getElementById('groupManageBtn').classList.add('hidden');
+      document.getElementById('chatPartnerName').innerHTML = `${getAvatarHtml(userId, username, 'w-6 h-6 text-[10px]', true)} <span class="truncate">${escapeHtml(username)}</span> ${getBadgeHtml(userId)}`;
+      renderChatUsersList(); showChatPaneMobile(); await loadChatMessages();
+    }
+
+    function renderChatMediaAttachment(url) {
+      if (!url) return '';
+      const isVoice = url.includes('/voice/') || /\.(webm|ogg|mp3|wav|m4a)(\?|$)/i.test(url);
+      if (isVoice) {
+        return `<audio controls src="${escapeHtml(url)}" class="max-w-[220px] h-9 mb-1"></audio>`;
+      }
+      return `<img src="${escapeHtml(url)}" class="rounded-lg max-h-48 mb-1 cursor-pointer" onclick="window.open(this.src)" />`;
+    }
+
+    function renderGroupOrCommunityMsgs(data, tableName) {
+      return (data || []).map(m => {
+        const isMe = m.sender_id === currentUser.id;
+        const canDel = isMe || isAdmin();
+        const name = escapeHtml(profilesMap[m.sender_id]?.username || m.username);
+        const time = new Date(m.created_at).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+
+        return `<div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} group">
+          ${!isMe ? `<span class="text-[11px] text-gray-500 ml-9 mb-0.5 flex items-center gap-1">${name} ${getBadgeHtml(m.sender_id)}</span>` : ''}
+          <div class="flex items-end gap-2 max-w-[85%] ${isMe ? 'flex-row-reverse' : ''}">
+            ${!isMe ? getAvatarHtml(m.sender_id, name, 'w-7 h-7 text-[10px]') : ''}
+            <div class="px-3 py-2 rounded-2xl ${isMe ? 'bg-blue-500 text-white' : 'bg-gray-200 dark:bg-zinc-800'}">
+              ${renderChatMediaAttachment(m.image_url)}
+              ${m.content ? `<span>${escapeHtml(m.content)}</span>` : ''}
+            </div>
+            ${canDel ? `<button onclick="deleteChatMessage('${tableName}', ${m.id})" class="text-[11px] text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition"><i class="fa-regular fa-trash-can"></i></button>` : ''}
+          </div>
+          <span class="text-[10px] text-gray-400 mt-0.5 ${isMe ? 'mr-1' : 'ml-9'}">${time}</span>
+        </div>`;
+      }).join('');
+    }
+
+    async function loadChatMessages() {
+      if (!activeChatUserId || !currentUser) return;
+      const box = document.getElementById('chatMessagesBox');
+
+      if (activeChatUserId === 'COMMUNITY') {
+        const { data } = await sb.from('community_messages').select('*').order('created_at', { ascending: true }).limit(80);
+        box.innerHTML = renderGroupOrCommunityMsgs(data, 'community_messages');
+      } else if (activeChatUserId.startsWith('GROUP:')) {
+        const gid = Number(activeChatUserId.replace('GROUP:', ''));
+        const { data } = await sb.from('group_messages').select('*').eq('group_id', gid).order('created_at', { ascending: true }).limit(100);
+        box.innerHTML = (data && data.length > 0)
+          ? renderGroupOrCommunityMsgs(data, 'group_messages')
+          : `<p class="text-center text-xs text-gray-400 py-8">Hãy gửi tin nhắn đầu tiên cho nhóm!</p>`;
+      } else {
+        const { data } = await sb.from('messages').select('*')
+          .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${activeChatUserId}),and(sender_id.eq.${activeChatUserId},receiver_id.eq.${currentUser.id})`)
+          .order('created_at', { ascending: true });
+
+        box.innerHTML = (data || []).map(m => {
+          const isMe = m.sender_id === currentUser.id;
+          const canDel = isMe || isAdmin();
+          const time = new Date(m.created_at).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+
+          return `<div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} group">
+            <div class="flex items-center gap-1.5 max-w-[75%] ${isMe ? 'flex-row-reverse' : ''}">
+              <div class="px-3 py-2 rounded-2xl ${isMe ? 'bg-blue-500 text-white' : 'bg-gray-200 dark:bg-zinc-800'}">
+                ${renderChatMediaAttachment(m.image_url)}
+                ${m.content ? `<span>${escapeHtml(m.content)}</span>` : ''}
+              </div>
+              ${canDel ? `<button onclick="deleteChatMessage('messages', ${m.id})" class="text-[11px] text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition"><i class="fa-regular fa-trash-can"></i></button>` : ''}
+            </div>
+            <span class="text-[10px] text-gray-400 mt-0.5 px-1">${time}</span>
+          </div>`;
+        }).join('');
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function deleteChatMessage(table, msgId) {
+      if (!confirm('Thu hồi tin nhắn này?')) return;
+      await sb.from(table).delete().eq('id', msgId);
+      await loadChatMessages();
+    }
+
+    function addEmoji(emoji) { const input = document.getElementById('chatInput'); input.value += emoji; input.focus(); }
+
+    // Trạng thái đang nhập (Typing Indicator) sử dụng callChannel Broadcast
+    function emitTypingEvent() {
+      if (!callChannel || !currentUser || !activeChatUserId) return;
+      const now = Date.now();
+      if (now - lastTypingSent < 1800) return;
+      lastTypingSent = now;
+      callChannel.send({
+        type: 'broadcast',
+        event: 'chat-typing',
+        payload: {
+          from: currentUser.id,
+          username: profilesMap[currentUser.id]?.username || 'Ai đó',
+          target: activeChatUserId
+        }
+      });
+    }
+
+    function handleIncomingTyping(payload) {
+      if (!currentUser || payload.from === currentUser.id) return;
+      if (document.getElementById('chatModal').classList.contains('hidden')) return;
+
+      const isMatch = (payload.target === currentUser.id && activeChatUserId === payload.from)
+        || (payload.target === activeChatUserId && (activeChatUserId === 'COMMUNITY' || activeChatUserId?.startsWith('GROUP:')));
+
+      if (!isMatch) return;
+      document.getElementById('chatTypingName').textContent = payload.username;
+      const ind = document.getElementById('chatTypingIndicator');
+      ind.classList.remove('hidden');
+      clearTimeout(typingHideTimer);
+      typingHideTimer = setTimeout(() => ind.classList.add('hidden'), 2600);
+    }
+
+    // Gửi tin nhắn thoại (Voice Message)
+    async function startVoiceRecording() {
+      if (!activeChatUserId || !currentUser) return;
+      if (!navigator.mediaDevices || !window.MediaRecorder) {
+        return alert('Trình duyệt của bạn không hỗ trợ ghi âm trực tiếp.');
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        voiceCanceled = false;
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          clearInterval(voiceTimerInterval);
+          document.getElementById('voiceRecordingBar').classList.add('hidden');
+          document.getElementById('chatInputForm').classList.remove('hidden');
+
+          if (voiceCanceled || audioChunks.length === 0) return;
+
+          const mime = mediaRecorder.mimeType || 'audio/webm';
+          const ext = mime.includes('ogg') ? 'ogg' : 'webm';
+          const blob = new Blob(audioChunks, { type: mime });
+          const fileName = `voice/${currentUser.id}_${Date.now()}.${ext}`;
+
+          showToast('Đang gửi tin nhắn thoại...');
+          const { error } = await sb.storage.from('photos').upload(fileName, blob);
+          if (error) return alert('Lỗi tải tin nhắn thoại: ' + error.message);
+
+          const url = sb.storage.from('photos').getPublicUrl(fileName).data.publicUrl;
+          const username = profilesMap[currentUser.id]?.username || currentUser.email.split('@')[0];
+
+          if (activeChatUserId === 'COMMUNITY') {
+            await sb.from('community_messages').insert({ sender_id: currentUser.id, username, content: '', image_url: url });
+          } else if (activeChatUserId.startsWith('GROUP:')) {
+            const gid = Number(activeChatUserId.replace('GROUP:', ''));
+            await sb.from('group_messages').insert({ group_id: gid, sender_id: currentUser.id, username, content: '', image_url: url });
+          } else {
+            await sb.from('messages').insert({ sender_id: currentUser.id, receiver_id: activeChatUserId, content: '', image_url: url });
+          }
+          await loadChatMessages();
+        };
+
+        mediaRecorder.start();
+        voiceSeconds = 0;
+        document.getElementById('voiceTimerText').textContent = '00:00';
+        document.getElementById('chatInputForm').classList.add('hidden');
+        document.getElementById('voiceRecordingBar').classList.remove('hidden');
+
+        clearInterval(voiceTimerInterval);
+        voiceTimerInterval = setInterval(() => {
+          voiceSeconds++;
+          const m = String(Math.floor(voiceSeconds / 60)).padStart(2, '0');
+          const s = String(voiceSeconds % 60).padStart(2, '0');
+          document.getElementById('voiceTimerText').textContent = `${m}:${s}`;
+          if (voiceSeconds >= 120) stopAndSendVoice(); // Giới hạn tối đa 2 phút
+        }, 1000);
+      } catch (err) {
+        alert('Không thể bật Micro để ghi âm! Hãy cấp quyền trên trình duyệt.');
+      }
+    }
+
+    function cancelVoiceRecording() {
+      voiceCanceled = true;
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    }
+
+    function stopAndSendVoice() {
+      voiceCanceled = false;
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    }
+
+    async function sendChatImage(e) {
+      if (!activeChatUserId) return;
+      const rawFile = e.target.files[0];
+      if (!rawFile) return;
+      const file = await compressImage(rawFile, 900, 0.8);
+      const fileName = `chat/${currentUser.id}_${Date.now()}.jpg`;
+      const { error } = await sb.storage.from('photos').upload(fileName, file);
+      if (error) return alert('Lỗi gửi ảnh: ' + error.message);
+      const url = sb.storage.from('photos').getPublicUrl(fileName).data.publicUrl;
+      const username = profilesMap[currentUser.id]?.username || currentUser.email.split('@')[0];
+
+      if (activeChatUserId === 'COMMUNITY') {
+        await sb.from('community_messages').insert({ sender_id: currentUser.id, username, content: '', image_url: url });
+      } else if (activeChatUserId.startsWith('GROUP:')) {
+        const gid = Number(activeChatUserId.replace('GROUP:', ''));
+        await sb.from('group_messages').insert({ group_id: gid, sender_id: currentUser.id, username, content: '', image_url: url });
+      } else {
+        await sb.from('messages').insert({ sender_id: currentUser.id, receiver_id: activeChatUserId, content: '', image_url: url });
+      }
+      e.target.value = '';
+      await loadChatMessages();
+    }
+
+    async function sendMessage(e) {
+      e.preventDefault();
+      if (!activeChatUserId) return;
+      const input = document.getElementById('chatInput');
+      const content = input.value.trim();
+      if (!content) return;
+      input.value = '';
+      const username = profilesMap[currentUser.id]?.username || currentUser.email.split('@')[0];
+
+      if (activeChatUserId === 'COMMUNITY') {
+        await sb.from('community_messages').insert({ sender_id: currentUser.id, username, content });
+      } else if (activeChatUserId.startsWith('GROUP:')) {
+        const gid = Number(activeChatUserId.replace('GROUP:', ''));
+        await sb.from('group_messages').insert({ group_id: gid, sender_id: currentUser.id, username, content });
+      } else {
+        await sb.from('messages').insert({ sender_id: currentUser.id, receiver_id: activeChatUserId, content });
+      }
+      await loadChatMessages();
+    }
+
+    // ================= TÍNH NĂNG CALL (1-1 & NHÓM - VOICE & VIDEO) =================
+    let callChannel = null;
+    let callMode = 'idle';
+    let callState = 'idle';
+    let callIsVideo = false;
+    let localStream = null;
+    let callTimerInterval = null;
+    let callSeconds = 0;
+    let ringtoneInterval = null;
+
+    let peerConnection = null;
+    let callPartnerId = null;
+    let pendingOffer = null;
+    let iceCandidatesQueue = [];
+
+    let activeCallGroupId = null;
+    let activeCallGroupMembers = [];
+    let pendingGroupInvite = null;
+    let groupPeers = {};
+
+    const ICE_SERVERS = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    };
+
+    function setupCallSignaling() {
+      if (callChannel) { sb.removeChannel(callChannel); callChannel = null; }
+      if (!currentUser) return;
+
+      callChannel = sb.channel('webrtc-calls', { config: { broadcast: { self: false } } });
+      callChannel
+        .on('broadcast', { event: 'chat-typing' }, ({ payload }) => {
+          handleIncomingTyping(payload);
+        })
+        .on('broadcast', { event: 'call-signal' }, async ({ payload }) => {
+          if (!currentUser) return;
+
+          if (payload.type === 'group-invite') {
+            if (!Array.isArray(payload.targetIds) || !payload.targetIds.includes(currentUser.id)) return;
+            if (callState !== 'idle') return;
+            callMode = 'group';
+            callState = 'incoming';
+            callIsVideo = payload.isVideo;
+            pendingGroupInvite = payload;
+            showGroupIncomingUI(payload);
+            startRingtone();
+            return;
+          }
+
+          if (payload.type === 'group-join') {
+            if (callMode !== 'group' || callState !== 'connected' || activeCallGroupId !== payload.groupId) return;
+            if (payload.from === currentUser.id) return;
+            stopRingtone();
+            await createGroupPeerAndOffer(payload.from);
+            return;
+          }
+
+          if (payload.type === 'group-leave') {
+            if (callMode === 'group' && activeCallGroupId === payload.groupId && groupPeers[payload.from]) {
+              removeGroupPeer(payload.from);
+            }
+            return;
+          }
+
+          if (payload.to !== currentUser.id) return;
+
+          if (payload.type === 'group-offer') {
+            if (callMode !== 'group' || activeCallGroupId !== payload.groupId) return;
+            await handleGroupOffer(payload.from, payload.offer);
+          } else if (payload.type === 'group-answer') {
+            const p = groupPeers[payload.from];
+            if (p && p.pc) {
+              await p.pc.setRemoteDescription(new RTCSessionDescription(payload.answer));
+              for (const c of p.iceQueue) await p.pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+              p.iceQueue = [];
+            }
+          } else if (payload.type === 'group-ice' && payload.candidate) {
+            const p = groupPeers[payload.from];
+            if (p && p.pc) {
+              if (p.pc.remoteDescription) await p.pc.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(() => {});
+              else p.iceQueue.push(payload.candidate);
+            }
+          } else if (payload.type === 'offer') {
+            if (callState !== 'idle') {
+              sendCallSignal(payload.from, 'busy');
+              return;
+            }
+            callMode = '1on1';
+            callPartnerId = payload.from;
+            callIsVideo = payload.isVideo;
+            pendingOffer = payload.offer;
+            callState = 'incoming';
+            iceCandidatesQueue = [];
+            showCallUI('incoming', payload.from, payload.isVideo);
+            startRingtone();
+          } else if (payload.type === 'answer' && peerConnection) {
+            stopRingtone();
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(payload.answer));
+            flushIceQueue();
+            setCallConnectedUI();
+          } else if (payload.type === 'ice' && payload.candidate) {
+            if (peerConnection && peerConnection.remoteDescription) {
+              await peerConnection.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(() => {});
+            } else {
+              iceCandidatesQueue.push(payload.candidate);
+            }
+          } else if (payload.type === 'reject') {
+            showToast('Người dùng đã từ chối cuộc gọi.');
+            endCall(false);
+          } else if (payload.type === 'busy') {
+            showToast('Người dùng đang bận trong cuộc gọi khác.');
+            endCall(false);
+          } else if (payload.type === 'end') {
+            showToast('Cuộc gọi đã kết thúc.');
+            endCall(false);
+          }
+        })
+        .subscribe();
+    }
+
+    function sendCallSignal(toUserId, type, data = {}) {
+      if (!callChannel || !currentUser) return;
+      callChannel.send({
+        type: 'broadcast',
+        event: 'call-signal',
+        payload: { from: currentUser.id, to: toUserId, type, ...data }
+      });
+    }
+
+    async function startCall(isVideo) {
+      if (!currentUser) return openModal('authModal');
+      if (!activeChatUserId || activeChatUserId === 'COMMUNITY') return;
+      if (callState !== 'idle') return showToast('Bạn đang trong một cuộc gọi!');
+
+      if (activeChatUserId.startsWith('GROUP:')) {
+        return startGroupCall(isVideo);
+      }
+
+      callMode = '1on1';
+      callPartnerId = activeChatUserId;
+      callIsVideo = isVideo;
+      callState = 'outgoing';
+      iceCandidatesQueue = [];
+
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+      } catch (err) {
+        callMode = 'idle'; callState = 'idle';
+        return alert('Không thể truy cập Micro/Camera! Hãy cấp quyền trên trình duyệt và đảm bảo web chạy bằng HTTPS.');
+      }
+
+      showCallUI('outgoing', callPartnerId, isVideo);
+      if (isVideo) {
+        const lv = document.getElementById('localVideo');
+        lv.srcObject = localStream;
+        lv.classList.remove('hidden');
+      }
+
+      createPeerConnection();
+      localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+      const offer = await peerConnection.createOffer();
+      await peerConnection.setLocalDescription(offer);
+      sendCallSignal(callPartnerId, 'offer', { offer, isVideo });
+      startRingtone();
+    }
+
+    async function startGroupCall(isVideo) {
+      const g = getActiveGroup();
+      if (!g) return;
+      const targetIds = g.member_ids.filter(id => id !== currentUser.id);
+      if (targetIds.length === 0) return showToast('Nhóm chỉ có mình bạn, hãy thêm thành viên trước!');
+
+      callMode = 'group';
+      callState = 'connected';
+      callIsVideo = isVideo;
+      activeCallGroupId = g.id;
+      activeCallGroupMembers = g.member_ids;
+      groupPeers = {};
+
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+      } catch (err) {
+        callMode = 'idle'; callState = 'idle'; activeCallGroupId = null;
+        return alert('Không thể truy cập Micro/Camera! Hãy cấp quyền trên trình duyệt và đảm bảo web chạy bằng HTTPS.');
+      }
+
+      showGroupActiveUI(g.name);
+      startCallTimer();
+      sendCallSignal(null, 'group-invite', {
+        groupId: g.id,
+        groupName: g.name,
+        targetIds,
+        isVideo
+      });
+      startRingtone();
+    }
+
+    async function acceptCall() {
+      stopRingtone();
+
+      if (callMode === 'group' && pendingGroupInvite) {
+        const inv = pendingGroupInvite;
+        pendingGroupInvite = null;
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: inv.isVideo });
+        } catch (err) {
+          alert('Không thể bật Micro/Camera!');
+          return rejectCall();
+        }
+        callState = 'connected';
+        callIsVideo = inv.isVideo;
+        activeCallGroupId = inv.groupId;
+        const g = myGroups.find(x => x.id === inv.groupId);
+        activeCallGroupMembers = g ? g.member_ids : [];
+        groupPeers = {};
+
+        showGroupActiveUI(inv.groupName);
+        startCallTimer();
+        sendCallSignal(null, 'group-join', { groupId: inv.groupId });
+        return;
+      }
+
+      if (!pendingOffer || !callPartnerId) return;
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: callIsVideo });
+      } catch (err) {
+        alert('Không thể bật Micro/Camera! Cuộc gọi sẽ bị hủy.');
+        return rejectCall();
+      }
+
+      if (callIsVideo) {
+        const lv = document.getElementById('localVideo');
+        lv.srcObject = localStream;
+        lv.classList.remove('hidden');
+      }
+
+      createPeerConnection();
+      localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+      await peerConnection.setRemoteDescription(new RTCSessionDescription(pendingOffer));
+      flushIceQueue();
+
+      const answer = await peerConnection.createAnswer();
+      await peerConnection.setLocalDescription(answer);
+      sendCallSignal(callPartnerId, 'answer', { answer });
+
+      pendingOffer = null;
+      setCallConnectedUI();
+    }
+
+    function rejectCall() {
+      if (callMode === 'group') {
+        endCall(false);
+        return;
+      }
+      if (callPartnerId) sendCallSignal(callPartnerId, 'reject');
+      endCall(false);
+    }
+
+    function endCall(notifyPartner = true) {
+      stopRingtone();
+      clearInterval(callTimerInterval);
+
+      if (callMode === 'group') {
+        if (notifyPartner && activeCallGroupId) {
+          sendCallSignal(null, 'group-leave', { groupId: activeCallGroupId });
+        }
+        Object.keys(groupPeers).forEach(uid => removeGroupPeer(uid));
+        groupPeers = {};
+        activeCallGroupId = null;
+        activeCallGroupMembers = [];
+        pendingGroupInvite = null;
+        document.getElementById('groupCallGrid').innerHTML = '';
+      } else {
+        if (notifyPartner && callPartnerId) sendCallSignal(callPartnerId, 'end');
+        if (peerConnection) { peerConnection.close(); peerConnection = null; }
+      }
+
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+
+      const rv = document.getElementById('remoteVideo');
+      rv.srcObject = null;
+      rv.className = 'w-0 h-0 opacity-0 absolute pointer-events-none';
+      document.getElementById('localVideo').srcObject = null;
+      document.getElementById('localVideo').classList.add('hidden');
+      document.getElementById('callPartnerAvatar').classList.remove('hidden');
+      document.getElementById('callTimer').classList.add('hidden');
+
+      callMode = 'idle';
+      callState = 'idle';
+      callPartnerId = null;
+      pendingOffer = null;
+      iceCandidatesQueue = [];
+      closeModal('callModal');
+    }
+
+    function createBaseGroupPeer(uid) {
+      if (groupPeers[uid]?.pc) groupPeers[uid].pc.close();
+      const pc = new RTCPeerConnection(ICE_SERVERS);
+      groupPeers[uid] = { pc, iceQueue: [], stream: null };
+
+      localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+      pc.onicecandidate = e => {
+        if (e.candidate) {
+          sendCallSignal(uid, 'group-ice', { groupId: activeCallGroupId, candidate: e.candidate });
+        }
+      };
+
+      pc.ontrack = e => {
+        groupPeers[uid].stream = e.streams[0];
+        renderGroupCallGrid();
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (['disconnected', 'failed', 'closed'].includes(pc.connectionState)) {
+          removeGroupPeer(uid);
+        }
+      };
+      return pc;
+    }
+
+    async function createGroupPeerAndOffer(uid) {
+      const pc = createBaseGroupPeer(uid);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      sendCallSignal(uid, 'group-offer', { groupId: activeCallGroupId, offer });
+      renderGroupCallGrid();
+    }
+
+    async function handleGroupOffer(uid, offer) {
+      const pc = createBaseGroupPeer(uid);
+      await pc.setRemoteDescription(new RTCSessionDescription(offer));
+      for (const c of groupPeers[uid].iceQueue) {
+        await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+      }
+      groupPeers[uid].iceQueue = [];
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      sendCallSignal(uid, 'group-answer', { groupId: activeCallGroupId, answer });
+      renderGroupCallGrid();
+    }
+
+    function removeGroupPeer(uid) {
+      if (groupPeers[uid]?.pc) groupPeers[uid].pc.close();
+      delete groupPeers[uid];
+      if (callMode === 'group' && callState === 'connected') renderGroupCallGrid();
+    }
+
+    function showGroupIncomingUI(inv) {
+      const callerName = profilesMap[inv.from]?.username || 'Thành viên';
+      document.getElementById('singleCallStage').classList.remove('hidden');
+      document.getElementById('groupCallStage').classList.add('hidden');
+      document.getElementById('callPartnerName').textContent = inv.groupName;
+      document.getElementById('callPartnerAvatar').innerHTML = `<div class="w-28 h-28 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-4xl"><i class="fa-solid fa-user-group"></i></div>`;
+      document.getElementById('callStatusText').textContent = `${callerName} mời gọi ${inv.isVideo ? 'Video' : 'Thoại'} nhóm...`;
+      document.getElementById('callIncomingBtns').classList.remove('hidden');
+      document.getElementById('callIncomingBtns').classList.add('flex');
+      document.getElementById('callActiveBtns').classList.add('hidden');
+      document.getElementById('callActiveBtns').classList.remove('flex');
+      openModal('callModal');
+    }
+
+    function showGroupActiveUI(groupName) {
+      document.getElementById('singleCallStage').classList.add('hidden');
+      document.getElementById('groupCallStage').classList.remove('hidden');
+      document.getElementById('callPartnerName').textContent = groupName;
+      document.getElementById('callStatusText').textContent = callIsVideo ? 'Đang gọi Video nhóm' : 'Đang gọi Thoại nhóm';
+      document.getElementById('callIncomingBtns').classList.add('hidden');
+      document.getElementById('callIncomingBtns').classList.remove('flex');
+      document.getElementById('callActiveBtns').classList.remove('hidden');
+      document.getElementById('callActiveBtns').classList.add('flex');
+      document.getElementById('btnToggleCam').classList.toggle('hidden', !callIsVideo);
+      document.getElementById('btnToggleMic').innerHTML = '<i class="fa-solid fa-microphone"></i>';
+      document.getElementById('btnToggleCam').innerHTML = '<i class="fa-solid fa-video"></i>';
+      openModal('callModal');
+      renderGroupCallGrid();
+    }
+
+    function renderGroupCallGrid() {
+      const grid = document.getElementById('groupCallGrid');
+      if (!grid) return;
+
+      const myName = profilesMap[currentUser.id]?.username || 'Bạn';
+      let html = `
+        <div class="relative bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden aspect-[4/3] flex flex-col items-center justify-center">
+          ${callIsVideo ? `<video id="groupLocalVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>` : getAvatarHtml(currentUser.id, myName, 'w-16 h-16 text-xl')}
+          <span class="absolute bottom-2 left-2 bg-black/60 text-white text-[11px] px-2 py-0.5 rounded-full">Bạn (${escapeHtml(myName)})</span>
+        </div>`;
+
+      const peerIds = Object.keys(groupPeers);
+      if (peerIds.length === 0) {
+        html += `
+          <div class="bg-zinc-900/60 border border-dashed border-zinc-700 rounded-xl aspect-[4/3] flex flex-col items-center justify-center text-gray-400 text-xs p-4 text-center">
+            <i class="fa-solid fa-spinner fa-spin text-xl mb-2"></i>
+            Đang chờ thành viên khác tham gia...
+          </div>`;
+      } else {
+        peerIds.forEach(uid => {
+          const uname = profilesMap[uid]?.username || 'Thành viên';
+          html += `
+            <div class="relative bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden aspect-[4/3] flex flex-col items-center justify-center">
+              <video id="group-video-${uid}" autoplay playsinline class="${callIsVideo ? 'w-full h-full object-cover' : 'w-0 h-0 opacity-0 absolute pointer-events-none'}"></video>
+              ${!callIsVideo ? getAvatarHtml(uid, uname, 'w-16 h-16 text-xl') : ''}
+              <span class="absolute bottom-2 left-2 bg-black/60 text-white text-[11px] px-2 py-0.5 rounded-full">${escapeHtml(uname)}</span>
+            </div>`;
+        });
+      }
+
+      grid.innerHTML = html;
+
+      if (callIsVideo && localStream) {
+        const glv = document.getElementById('groupLocalVideo');
+        if (glv) glv.srcObject = localStream;
+      }
+      peerIds.forEach(uid => {
+        const vid = document.getElementById(`group-video-${uid}`);
+        if (vid && groupPeers[uid].stream) vid.srcObject = groupPeers[uid].stream;
+      });
+    }
+
+    function createPeerConnection() {
+      peerConnection = new RTCPeerConnection(ICE_SERVERS);
+
+      peerConnection.onicecandidate = e => {
+        if (e.candidate && callPartnerId) {
+          sendCallSignal(callPartnerId, 'ice', { candidate: e.candidate });
+        }
+      };
+
+      peerConnection.ontrack = e => {
+        const rv = document.getElementById('remoteVideo');
+        if (rv.srcObject !== e.streams[0]) rv.srcObject = e.streams[0];
+        if (callIsVideo) {
+          rv.className = 'w-full h-full object-cover';
+          document.getElementById('callPartnerAvatar').classList.add('hidden');
+        }
+      };
+
+      peerConnection.onconnectionstatechange = () => {
+        if (peerConnection && ['disconnected', 'failed', 'closed'].includes(peerConnection.connectionState)) {
+          endCall(false);
+        }
+      };
+    }
+
+    async function flushIceQueue() {
+      for (const c of iceCandidatesQueue) {
+        await peerConnection.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+      }
+      iceCandidatesQueue = [];
+    }
+
+    function showCallUI(mode, partnerId, isVideo) {
+      document.getElementById('singleCallStage').classList.remove('hidden');
+      document.getElementById('groupCallStage').classList.add('hidden');
+      const prof = profilesMap[partnerId];
+      const name = prof?.username || 'Người dùng';
+      document.getElementById('callPartnerName').textContent = name;
+      document.getElementById('callPartnerAvatar').innerHTML = getAvatarHtml(partnerId, name, 'w-28 h-28 text-4xl');
+      document.getElementById('callStatusText').textContent = mode === 'incoming'
+        ? (isVideo ? 'Cuộc gọi Video đến...' : 'Cuộc gọi Thoại đến...')
+        : (isVideo ? 'Đang gọi Video...' : 'Đang đổ chuông...');
+
+      document.getElementById('callIncomingBtns').classList.toggle('hidden', mode !== 'incoming');
+      document.getElementById('callIncomingBtns').classList.toggle('flex', mode === 'incoming');
+      document.getElementById('callActiveBtns').classList.toggle('hidden', mode === 'incoming');
+      document.getElementById('callActiveBtns').classList.toggle('flex', mode === 'incoming');
+      document.getElementById('btnToggleCam').classList.toggle('hidden', !isVideo);
+      document.getElementById('btnToggleMic').innerHTML = '<i class="fa-solid fa-microphone"></i>';
+      document.getElementById('btnToggleCam').innerHTML = '<i class="fa-solid fa-video"></i>';
+      openModal('callModal');
+    }
+
+    function startCallTimer() {
+      callSeconds = 0;
+      const timerEl = document.getElementById('callTimer');
+      timerEl.textContent = '00:00';
+      timerEl.classList.remove('hidden');
+      clearInterval(callTimerInterval);
+      callTimerInterval = setInterval(() => {
+        callSeconds++;
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const s = String(callSeconds % 60).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function setCallConnectedUI() {
+      callState = 'connected';
+      document.getElementById('callStatusText').textContent = callIsVideo ? 'Đang gọi Video' : 'Đang trò chuyện';
+      document.getElementById('callIncomingBtns').classList.add('hidden');
+      document.getElementById('callIncomingBtns').classList.remove('flex');
+      document.getElementById('callActiveBtns').classList.remove('hidden');
+      document.getElementById('callActiveBtns').classList.add('flex');
+      startCallTimer();
+    }
+
+    function toggleMic() {
+      if (!localStream) return;
+      const track = localStream.getAudioTracks()[0];
+      if (!track) return;
+      track.enabled = !track.enabled;
+      const btn = document.getElementById('btnToggleMic');
+      btn.innerHTML = track.enabled ? '<i class="fa-solid fa-microphone"></i>' : '<i class="fa-solid fa-microphone-slash text-red-400"></i>';
+    }
+
+    function toggleCam() {
+      if (!localStream) return;
+      const track = localStream.getVideoTracks()[0];
+      if (!track) return;
+      track.enabled = !track.enabled;
+      const btn = document.getElementById('btnToggleCam');
+      btn.innerHTML = track.enabled ? '<i class="fa-solid fa-video"></i>' : '<i class="fa-solid fa-video-slash text-red-400"></i>';
+    }
+
+    function startRingtone() {
+      stopRingtone();
+      const playBeep = () => {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 0.6);
+        } catch (e) {}
+      };
+      playBeep();
+      ringtoneInterval = setInterval(playBeep, 2000);
+    }
+
+    function stopRingtone() {
+      if (ringtoneInterval) { clearInterval(ringtoneInterval); ringtoneInterval = null; }
+    }
+
+    window.addEventListener('beforeunload', () => {
+      if (callState !== 'idle') endCall(true);
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
